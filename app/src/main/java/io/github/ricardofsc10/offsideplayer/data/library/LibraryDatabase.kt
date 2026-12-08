@@ -83,16 +83,17 @@ data class CategorySummary(
 
 @Dao
 interface LibraryDao {
-    // Não toca em `hidden`, para a escolha do utilizador sobreviver às sincronizações.
+    // Não toca em `hidden`, para a escolha do utilizador sobreviver às sincronizações. Uma
+    // categoria nova entra com [hidden], que a conta pode pôr a verdadeiro.
     @Query(
         """
         INSERT INTO categories (id, name, position, hidden, syncStamp)
-        VALUES (:id, :name, :position, 0, :syncStamp)
+        VALUES (:id, :name, :position, :hidden, :syncStamp)
         ON CONFLICT(id) DO UPDATE SET
             name = excluded.name, position = excluded.position, syncStamp = excluded.syncStamp
         """,
     )
-    suspend fun upsertCategory(id: String, name: String, position: Int, syncStamp: Long)
+    suspend fun upsertCategory(id: String, name: String, position: Int, syncStamp: Long, hidden: Boolean)
 
     @Upsert
     suspend fun upsertChannels(channels: List<ChannelEntity>)
@@ -118,8 +119,11 @@ interface LibraryDao {
     )
     fun observeCategories(): Flow<List<CategorySummary>>
 
-    @Query("UPDATE categories SET hidden = :hidden WHERE id = :id")
-    suspend fun setCategoryHidden(id: String, hidden: Boolean)
+    @Query("UPDATE categories SET hidden = :hidden WHERE id IN (:ids)")
+    suspend fun setCategoriesHidden(ids: List<String>, hidden: Boolean)
+
+    @Query("UPDATE categories SET hidden = :hidden")
+    suspend fun setAllCategoriesHidden(hidden: Boolean)
 
     @Query(
         """

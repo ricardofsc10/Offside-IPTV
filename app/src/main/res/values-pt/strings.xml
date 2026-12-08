@@ -3,10 +3,10 @@
     <string name="login_tagline">Feito para ver desporto em direto, perto do momento real.</string>
     <string name="account_new">Nova conta</string>
     <string name="account_edit">Editar conta</string>
-    <string name="login_help">Entra com os dados que o fornecedor te deu: o servidor, no formato http://servidor.com:8080, o utilizador e a password. Também podes colar o link M3U no campo do servidor, e o resto fica preenchido. A app não traz canais nem listas.</string>
+    <string name="login_help">Entra com os dados que o fornecedor te deu: o servidor, no formato http://servidor.com:8080, o utilizador e a password. Se tiveres antes um link M3U, escolhe “Link M3U” em cima. A app não traz canais nem listas.</string>
     <string name="login_first_time">Na primeira vez pode demorar um pouco com listas grandes.</string>
     <string name="field_account_name">Nome da conta (opcional)</string>
-    <string name="field_server">Servidor ou link M3U</string>
+    <string name="field_server">Servidor</string>
     <string name="field_username">Utilizador</string>
     <string name="field_password">Password</string>
     <string name="sign_in">Entrar</string>
@@ -132,6 +132,9 @@
     <string name="categories_none">Não há categorias.</string>
     <string name="hidden">Escondida</string>
     <string name="visible">Visível</string>
+    <string name="hide_all">Esconder todas</string>
+    <string name="show_all">Mostrar todas</string>
+    <string name="categories_visible_count">%1$d de %2$d visíveis</string>
     <string name="remove_account_warning">Remover apaga esta conta e os favoritos, o progresso, as categorias escondidas e o guia dela neste aparelho.</string>
     <string name="account_in_use_suffix">\u0020· conta em uso</string>
     <string name="remove">Remover</string>
@@ -206,4 +209,20 @@
         <item quantity="one">, %d ligação</item>
         <item quantity="other">, %d ligações</item>
     </plurals>
+    <string name="login_mode_xtream">Servidor e utilizador</string>
+    <string name="login_mode_m3u">Link M3U</string>
+    <string name="field_m3u_link">Link M3U</string>
+    <string name="login_m3u_help">Cola o link do fornecedor. O utilizador e a password são lidos do link.</string>
+    <string name="err_m3u_link">Este link não tem utilizador e password. Usa antes “Servidor e utilizador”.</string>
+    <string name="test_connection">Testar ligação</string>
+    <string name="test_account_ok">Conta ativa</string>
+    <string name="test_account_until">Conta ativa até %1$s</string>
+    <string name="test_connections">Ligações em uso: %1$d de %2$d</string>
+    <string name="test_stream_ok">Um canal abriu em %1$d ms</string>
+    <string name="test_stream_failed">A conta funciona, mas um canal não abriu: %1$s</string>
+    <string name="hide_new_categories">Esconder categorias novas</string>
+    <string name="hide_new_categories_desc">As categorias que aparecem pela primeira vez ficam escondidas. Depois mostras só as que queres.</string>
+    <string name="search_categories">Pesquisar categorias</string>
+    <string name="hide_matching">Esconder estas</string>
+    <string name="show_matching">Mostrar estas</string>
 </resources>

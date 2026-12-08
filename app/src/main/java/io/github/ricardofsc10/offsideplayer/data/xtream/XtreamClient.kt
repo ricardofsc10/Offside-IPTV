@@ -91,6 +91,23 @@ class XtreamClient(private val http: OkHttpClient) : XtreamSource, VodSource {
         }
     }
 
+    /**
+     * Abre um canal e lê os primeiros bytes, para confirmar que os streams respondem e não só a API.
+     * Devolve os milissegundos até chegarem os dados.
+     */
+    suspend fun probeStream(credentials: XtreamCredentials, streamId: Long, format: StreamFormat): Long =
+        withContext(Dispatchers.IO) {
+            val startedAt = System.nanoTime()
+            val url = streamUrl(credentials, streamId, format).toHttpUrlOrNull() ?: throw XtreamException.Network()
+            open(url).use { response ->
+                guarded {
+                    val read = response.body.byteStream().read(ByteArray(PROBE_BYTES))
+                    if (read <= 0) throw XtreamException.MalformedResponse()
+                }
+            }
+            (System.nanoTime() - startedAt) / 1_000_000
+        }
+
     fun streamUrl(credentials: XtreamCredentials, streamId: Long, format: StreamFormat): String =
         base(credentials).newBuilder()
             .addPathSegment("live")
@@ -142,4 +159,8 @@ class XtreamClient(private val http: OkHttpClient) : XtreamSource, VodSource {
             if (isMalformed(e)) throw XtreamException.MalformedResponse()
             throw e
         }
+
+    private companion object {
+        const val PROBE_BYTES = 16 * 1024
+    }
 }

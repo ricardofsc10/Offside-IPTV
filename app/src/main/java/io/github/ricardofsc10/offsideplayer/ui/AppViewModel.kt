@@ -20,7 +20,15 @@ import io.github.ricardofsc10.offsideplayer.data.library.VodItem
 import io.github.ricardofsc10.offsideplayer.data.library.VodKind
 import io.github.ricardofsc10.offsideplayer.data.settings.PlayerSettings
 import io.github.ricardofsc10.offsideplayer.data.settings.SettingsStore
+import io.github.ricardofsc10.offsideplayer.data.settings.FormatPreference
+import io.github.ricardofsc10.offsideplayer.data.xtream.ConnectionReport
+import io.github.ricardofsc10.offsideplayer.data.xtream.ConnectionTest
 import io.github.ricardofsc10.offsideplayer.data.xtream.ServerAddress
+import io.github.ricardofsc10.offsideplayer.player.StreamPlan
+import io.github.ricardofsc10.offsideplayer.ui.text.trPlural
+import java.text.DateFormat
+import java.util.Date
+import kotlinx.coroutines.Job
 import io.github.ricardofsc10.offsideplayer.data.xtream.XtreamClient
 import io.github.ricardofsc10.offsideplayer.data.xtream.XtreamCredentials
 import io.github.ricardofsc10.offsideplayer.data.xtream.XtreamException
@@ -58,11 +66,47 @@ sealed interface AppState {
         val progress: String? = null,
         val editingId: String? = null,
         val canCancel: Boolean = false,
+        val mode: LoginMode = LoginMode.XTREAM,
+        val hideNewCategories: Boolean = false,
+        /** O passo do teste de ligação que está a correr. */
+        val testing: String? = null,
+        val test: TestOutcome? = null,
     ) : AppState
 
     /** [openSettings] abre logo as Definições, ao voltar do formulário de uma conta. */
     data class Main(val session: AccountSession, val openSettings: Boolean = false) : AppState
 }
+
+/** Servidor, utilizador e password em campos separados, ou só o link M3U do fornecedor. */
+enum class LoginMode { XTREAM, M3U }
+
+/** O que está escrito no formulário da conta. */
+data class LoginInput(
+    val mode: LoginMode,
+    val name: String,
+    val server: String,
+    val username: String,
+    val password: String,
+    val hideNewCategories: Boolean,
+)
+
+/**
+ * As credenciais do formulário, ou `null` se faltar alguma. Um link M3U do fornecedor já traz o
+ * utilizador e a password; no modo de servidor, os campos vazios também se tiram do link.
+ */
+internal fun credentialsFrom(input: LoginInput): XtreamCredentials? {
+    val normalized = ServerAddress.normalize(input.server) ?: return null
+    val fromLink = ServerAddress.credentialsIn(input.server)
+    val (user, pass) = when (input.mode) {
+        LoginMode.M3U -> fromLink ?: return null
+        LoginMode.XTREAM ->
+            input.username.trim().ifEmpty { fromLink?.first.orEmpty() } to input.password.ifEmpty { fromLink?.second.orEmpty() }
+    }
+    if (user.isEmpty() || pass.isEmpty()) return null
+    return XtreamCredentials(normalized, user, pass)
+}
+
+data class TestOutcome(val ok: Boolean, val lines: List<String>)
 
 @Suppress("TooManyFunctions")
 class AppViewModel(private val application: Application) : AndroidViewModel(application) {
@@ -112,8 +156,10 @@ class AppViewModel(private val application: Application) : AndroidViewModel(appl
     fun syncNow() = active.syncNow()
     fun setVodFavorite(item: VodItem, favorite: Boolean) = active.setVodFavorite(item, favorite)
     fun removeFromContinue(item: VodItem) = active.removeFromContinue(item)
-    fun setVodCategoryHidden(kind: VodKind, id: String, hidden: Boolean) = active.setVodCategoryHidden(kind, id, hidden)
-    fun setCategoryHidden(id: String, hidden: Boolean) = active.setCategoryHidden(id, hidden)
+    fun setVodCategoriesHidden(kind: VodKind, changes: Map<String, Boolean>) = active.setVodCategoriesHidden(kind, changes)
+    fun setAllVodCategoriesHidden(kind: VodKind, hidden: Boolean) = active.setAllVodCategoriesHidden(kind, hidden)
+    fun setCategoriesHidden(changes: Map<String, Boolean>) = active.setCategoriesHidden(changes)
+    fun setAllCategoriesHidden(hidden: Boolean) = active.setAllCategoriesHidden(hidden)
     fun saveProgress(kind: ProgressKind, id: Long, seriesId: Long?, positionMs: Long, durationMs: Long) =
         active.saveProgress(kind, id, seriesId, positionMs, durationMs)
 
@@ -170,6 +216,7 @@ class AppViewModel(private val application: Application) : AndroidViewModel(appl
             password = account.password,
             editingId = account.id,
             canCancel = true,
+            hideNewCategories = account.hideNewCategories,
         )
     }
 
@@ -178,42 +225,107 @@ class AppViewModel(private val application: Application) : AndroidViewModel(appl
         state = AppState.Main(current, openSettings = true)
     }
 
-    /** Acrescenta uma conta nova ou grava as alterações da que está a ser editada. */
-    fun submitAccount(name: String, server: String, username: String, password: String) {
-        val form = state as? AppState.Login ?: return
-        val normalized = ServerAddress.normalize(server)
-        // Um link M3U do fornecedor já traz o utilizador e a password, e os campos podem ficar vazios.
-        val fromLink = ServerAddress.credentialsIn(server)
-        val user = username.trim().ifEmpty { fromLink?.first.orEmpty() }
-        val pass = password.ifEmpty { fromLink?.second.orEmpty() }
-        if (normalized == null || user.isEmpty() || pass.isEmpty()) {
-            state = form.copy(
-                name = name, server = server, username = username, password = password,
-                error = tr(R.string.err_fill_account), progress = null,
+    private fun missingMessage(mode: LoginMode) =
+        tr(if (mode == LoginMode.M3U) R.string.err_m3u_link else R.string.err_fill_account)
+
+    private fun AppState.Login.with(input: LoginInput) = copy(
+        mode = input.mode,
+        name = input.name,
+        server = input.server,
+        username = input.username,
+        password = input.password,
+        hideNewCategories = input.hideNewCategories,
+    )
+
+    private var testJob: Job? = null
+
+    /** Testa a conta sem a guardar: entra, lê a lista de canais e abre um canal. */
+    fun testAccount(input: LoginInput) {
+        val form = (state as? AppState.Login)?.with(input) ?: return
+        val credentials = credentialsFrom(input)
+        if (credentials == null) {
+            state = form.copy(error = missingMessage(input.mode), test = null)
+            return
+        }
+        testJob?.cancel()
+        testJob = viewModelScope.launch {
+            fun update(change: (AppState.Login) -> AppState.Login) {
+                (state as? AppState.Login)?.let { state = change(it) }
+            }
+            state = form.copy(error = null, test = null, testing = tr(R.string.progress_validating))
+            val preference = settings.value?.format ?: FormatPreference.AUTOMATIC
+            val outcome = try {
+                val report = ConnectionTest.run(
+                    client,
+                    credentials,
+                    chooseFormat = { StreamPlan.formats(it, preference).first() },
+                ) { channels -> update { it.copy(testing = tr(R.string.progress_reading_channels, channels)) } }
+                describe(report)
+            } catch (e: XtreamException) {
+                TestOutcome(ok = false, lines = listOf(e.userMessage()))
+            }
+            update { it.copy(testing = null, test = outcome) }
+        }
+    }
+
+    private fun describe(report: ConnectionReport): TestOutcome {
+        val account = report.account
+        val lines = buildList {
+            val expires = account.expiresAtEpochSeconds?.let {
+                DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(it * 1000))
+            }
+            add(if (expires != null) tr(R.string.test_account_until, expires) else tr(R.string.test_account_ok))
+            if (account.maxConnections != null) {
+                add(tr(R.string.test_connections, account.activeConnections ?: 0, account.maxConnections))
+            }
+            add(trPlural(R.plurals.channels_count, report.channels))
+            add(
+                if (report.streamError == null) {
+                    tr(R.string.test_stream_ok, report.streamMs ?: 0)
+                } else {
+                    tr(R.string.test_stream_failed, report.streamError.userMessage())
+                },
             )
+        }
+        return TestOutcome(ok = report.streamError == null, lines = lines)
+    }
+
+    /** Acrescenta uma conta nova ou grava as alterações da que está a ser editada. */
+    fun submitAccount(input: LoginInput) {
+        val form = (state as? AppState.Login)?.with(input) ?: return
+        testJob?.cancel()
+        val credentials = credentialsFrom(input)
+        if (credentials == null) {
+            state = form.copy(error = missingMessage(input.mode), progress = null, testing = null, test = null)
             return
         }
         val duplicate = accounts.accounts.any {
-            it.id != form.editingId && it.server == normalized && it.username == user
+            it.id != form.editingId && it.server == credentials.server && it.username == credentials.username
         }
-        fun formState(error: String? = null, progress: String? = null) = form.copy(
-            name = name, server = normalized, username = user, password = pass, error = error, progress = progress,
-        )
+        // No modo de servidor, o formulário passa a mostrar o endereço já limpo e os campos preenchidos.
+        val shown = if (input.mode == LoginMode.M3U) {
+            form
+        } else {
+            form.copy(server = credentials.server, username = credentials.username, password = credentials.password)
+        }
+        fun formState(error: String? = null, progress: String? = null) =
+            shown.copy(error = error, progress = progress, testing = null, test = null)
         if (duplicate) {
             state = formState(error = tr(R.string.err_account_exists))
             return
         }
-        val displayName = Accounts.displayName(name, normalized)
+        val displayName = Accounts.displayName(input.name, credentials.server)
         if (form.editingId == null) {
-            addAccount(displayName, XtreamCredentials(normalized, user, pass), ::formState)
+            addAccount(displayName, credentials, input.hideNewCategories, ::formState)
         } else {
-            editAccount(form.editingId, displayName, XtreamCredentials(normalized, user, pass), ::formState)
+            editAccount(form.editingId, displayName, credentials, input.hideNewCategories, ::formState)
         }
     }
 
     private fun addAccount(
         name: String,
         credentials: XtreamCredentials,
+        hideNewCategories: Boolean,
         formState: (String?, String?) -> AppState.Login,
     ) {
         val id = UUID.randomUUID().toString().replace("-", "").take(ID_LENGTH)
@@ -224,6 +336,7 @@ class AppViewModel(private val application: Application) : AndroidViewModel(appl
             username = credentials.username,
             password = credentials.password,
             databaseName = Accounts.databaseName(id),
+            hideNewCategories = hideNewCategories,
         )
         viewModelScope.launch {
             state = formState(null, tr(R.string.progress_validating))
@@ -250,6 +363,7 @@ class AppViewModel(private val application: Application) : AndroidViewModel(appl
         id: String,
         name: String,
         credentials: XtreamCredentials,
+        hideNewCategories: Boolean,
         formState: (String?, String?) -> AppState.Login,
     ) {
         val existing = accounts.accounts.firstOrNull { it.id == id } ?: return
@@ -266,6 +380,7 @@ class AppViewModel(private val application: Application) : AndroidViewModel(appl
                 server = credentials.server,
                 username = credentials.username,
                 password = credentials.password,
+                hideNewCategories = hideNewCategories,
             )
             saveAccounts(Accounts.update(accounts, updated))
             val current = session
@@ -305,6 +420,16 @@ class AppViewModel(private val application: Application) : AndroidViewModel(appl
                 else -> AppState.Login()
             }
         }
+    }
+
+    /** Se as categorias que aparecem pela primeira vez na conta ativa ficam escondidas. */
+    val hideNewCategories: Boolean get() = session?.account?.hideNewCategories ?: false
+
+    fun setHideNewCategories(hidden: Boolean) {
+        val current = session ?: return
+        val updated = current.account.copy(hideNewCategories = hidden)
+        current.updateAccount(updated)
+        viewModelScope.launch { saveAccounts(Accounts.update(accounts, updated)) }
     }
 
     fun updateEpgUrl(url: String) {

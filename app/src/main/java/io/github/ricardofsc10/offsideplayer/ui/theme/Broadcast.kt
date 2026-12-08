@@ -250,7 +250,8 @@ fun ChannelTagBlock(name: String, modifier: Modifier = Modifier, focused: Boolea
         modifier = modifier.background(if (focused) Pal.Ink else Pal.Text).padding(horizontal = 6.dp),
     ) {
         Text(
-            channelTag(name),
+            // O foco muda a cada tecla e voltava a limpar o nome do canal sem necessidade.
+            remember(name) { channelTag(name) },
             style = MaterialTheme.typography.labelMedium,
             color = if (focused) Pal.Text else Pal.Ink,
             maxLines = 2,
@@ -259,23 +260,18 @@ fun ChannelTagBlock(name: String, modifier: Modifier = Modifier, focused: Boolea
 }
 
 private val countryPrefix = Regex("^\\s*[A-Za-z]{2,4}\\s*[:|\\-]\\s*")
+private val whitespace = Regex("\\s+")
 private val qualityTokens = setOf("HD", "FHD", "UHD", "SD", "4K", "HEVC", "H265", "RAW", "50FPS", "60FPS")
 
 /** Nome curto do canal para os blocos: sem o país à frente e sem a qualidade no fim. */
 fun channelTag(name: String): String {
     val withoutCountry = countryPrefix.replace(name, "")
-    val words = withoutCountry.split(Regex("\\s+")).filter { it.isNotBlank() }
+    val words = withoutCountry.split(whitespace).filter { it.isNotBlank() }
     val kept = words.filterNot { word ->
         val clean = word.trim('(', ')', '[', ']', '|').uppercase()
         clean in qualityTokens || clean.all { it in "ᴴᴰᶠᴿᴬᵂᵁˢ⁴ᴷ" }
     }
     return (kept.ifEmpty { words }).joinToString(" ").uppercase().take(18)
-}
-
-/** Linha fina entre barras. */
-@Composable
-fun Rule(modifier: Modifier = Modifier) {
-    Box(modifier.fillMaxWidth().height(1.dp).background(Pal.Line))
 }
 
 /** Espaço vertical e horizontal entre blocos encaixados. */

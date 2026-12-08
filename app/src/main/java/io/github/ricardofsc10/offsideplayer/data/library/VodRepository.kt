@@ -62,7 +62,7 @@ sealed interface VodShelf {
 const val CONTINUE_ROW_LIMIT = 12
 
 /** Quantos IDs vão em cada consulta, abaixo do limite de 999 parâmetros do SQLite. */
-private const val QUERY_CHUNK = 500
+private const val QUERY_CHUNK = SQL_IDS_PER_QUERY
 private const val DELETE_CHUNK = QUERY_CHUNK
 
 /** Títulos escritos por transação na sincronização. */
@@ -159,7 +159,14 @@ class VodRepository(
         return if (progress?.finished == true) dao.nextEpisode(seriesId, last)?.id ?: last else last
     }
 
-    suspend fun setCategoryHidden(kind: VodKind, id: String, hidden: Boolean) = dao.setCategoryHidden(kind, id, hidden)
+    /** Como em [LibraryRepository.setCategoriesHidden]: uma transação para todas as mudanças. */
+    suspend fun setCategoriesHidden(kind: VodKind, changes: Map<String, Boolean>) = database.withTransaction {
+        changes.entries.groupBy({ it.value }, { it.key }).forEach { (hidden, ids) ->
+            ids.chunked(SQL_IDS_PER_QUERY).forEach { dao.setCategoriesHidden(kind, it, hidden) }
+        }
+    }
+
+    suspend fun setAllCategoriesHidden(kind: VodKind, hidden: Boolean) = dao.setAllCategoriesHidden(kind, hidden)
 
     suspend fun isSyncDue(): Boolean = SyncPolicy.isDue(dao.lastSyncAt(), clock())
 
@@ -167,7 +174,11 @@ class VodRepository(
      * Atualiza filmes e séries. Como nos canais, só apaga o que desapareceu depois de ler tudo,
      * por isso uma falha a meio não perde nada. Uma conta sem VOD fica simplesmente vazia.
      */
-    suspend fun sync(credentials: XtreamCredentials, onProgress: (items: Int) -> Unit = {}): VodSyncReport {
+    suspend fun sync(
+        credentials: XtreamCredentials,
+        hideNewCategories: Boolean = false,
+        onProgress: (items: Int) -> Unit = {},
+    ): VodSyncReport {
         val startedAt = elapsed()
         val stamp = clock()
         val movieCategories = source.movieCategories(credentials)
@@ -224,10 +235,10 @@ class VodRepository(
         var deleted = 0
         database.withTransaction {
             movieCategories.forEachIndexed { index, category ->
-                dao.upsertCategory(VodKind.MOVIE, category.id, category.name, index, stamp)
+                dao.upsertCategory(VodKind.MOVIE, category.id, category.name, index, stamp, hidden = hideNewCategories)
             }
             seriesCategories.forEachIndexed { index, category ->
-                dao.upsertCategory(VodKind.SERIES, category.id, category.name, index, stamp)
+                dao.upsertCategory(VodKind.SERIES, category.id, category.name, index, stamp, hidden = hideNewCategories)
             }
             dao.deleteCategoriesNotIn(VodKind.MOVIE, stamp)
             dao.deleteCategoriesNotIn(VodKind.SERIES, stamp)
@@ -281,8 +292,6 @@ class VodRepository(
             ),
         )
     }
-
-    fun unfinished(limit: Int = 20): Flow<List<PlaybackProgressEntity>> = dao.observeUnfinished(limit)
 
     private fun MovieRow.toItem() = VodItem(
         kind = VodKind.MOVIE,

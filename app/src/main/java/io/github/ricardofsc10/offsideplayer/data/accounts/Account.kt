@@ -19,6 +19,8 @@ data class Account(
     val epgUrl: String = "",
     /** Nome do ficheiro da base de dados. A conta migrada da versão com uma só conta usa o antigo. */
     val databaseName: String,
+    /** As categorias que aparecem pela primeira vez ficam escondidas, para mostrar só as escolhidas. */
+    val hideNewCategories: Boolean = false,
 ) {
     val credentials: XtreamCredentials get() = XtreamCredentials(server, username, password)
 

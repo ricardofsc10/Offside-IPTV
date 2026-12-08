@@ -104,7 +104,7 @@ fun SeriesDetailScreen(
     val retryFocus = remember { FocusRequester() }
     val seasonFocus = remember { FocusRequester() }
     val episodesList = rememberLazyListState()
-    val shown = all.filter { it.season == season }
+    val shown = remember(all, season) { all.filter { it.season == season } }
     var initialFocusDone by remember(seriesId) { mutableStateOf(false) }
     // Ao escolher uma temporada, o foco só passa para os episódios depois de a lista mudar.
     // Antes ia para um episódio da temporada antiga, que desaparecia, e caía no Favorito.
