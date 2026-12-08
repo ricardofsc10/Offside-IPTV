@@ -26,7 +26,7 @@ Taken with the synthetic data from `tools/fake_xtream.py`: every channel, match 
 - **Movies and series.** Continue watching, favorites, seasons and episodes, and audio and subtitle choice, including DTS and TrueHD audio through FFmpeg.
 - **Programme guide (XMLTV).** What's on now and next, plus a "Live now" row of matches.
 - **Several accounts.** Each account keeps its own favorites, progress, hidden categories and guide. You switch between them in Settings.
-- **Xtream login or M3U link.** Paste your provider's M3U link and the app fills in the rest.
+- **Xtream login or M3U link.** Sign in with server, username and password, or just paste your provider's M3U link.
 - **Portuguese and English.** Follows the device language, or you choose one in Settings.
 - **Opt-in diagnostics.** See [Privacy](#privacy).
 
@@ -40,7 +40,7 @@ so reports are welcome.
 1. Install **Downloader** from your TV's app store.
 2. Open it and type the code **`9183430`**, or **`is.gd/offsideiptv`**. Both always download the latest version from [Releases](../../releases/latest).
 3. Allow Downloader to install apps when Android asks, then install.
-4. Open Offside and sign in with your provider's server, username and password, or paste the M3U link into the server field.
+4. Open Offside and sign in with your provider's server, username and password, or choose **M3U link** and paste your provider's link.
 
 You can also download `offside-iptv.apk` from [Releases](../../releases/latest) and install it with `adb install`.
 
