@@ -54,6 +54,7 @@ class MainActivity : ComponentActivity() {
                         is AppState.Login -> LoginScreen(
                             state = state,
                             onSubmit = viewModel::submitAccount,
+                            onTest = viewModel::testAccount,
                             onCancel = viewModel::cancelAccountForm,
                         )
                         // Uma conta nova começa do zero: a navegação e as listas não passam de uma conta para a outra.

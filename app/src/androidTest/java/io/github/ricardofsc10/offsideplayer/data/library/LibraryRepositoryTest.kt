@@ -59,7 +59,7 @@ class LibraryRepositoryTest {
         source.categories = listOf(category("a"), category("b"))
         source.channels = listOf(channel(1, "a"))
         repository.sync(credentials)
-        repository.setCategoryHidden("a", true)
+        repository.setCategoriesHidden(mapOf("a" to true))
 
         source.categories = listOf(category("a", name = "Novo nome"), category("b"))
         now += 1
@@ -69,6 +69,34 @@ class LibraryRepositoryTest {
         assertTrue(a.hidden)
         assertEquals("Novo nome", a.name)
         assertFalse(repository.categories.first().first { it.id == "b" }.hidden)
+    }
+
+    @Test
+    fun categoriasNovasEscondidasNaoMexemNasQueJaExistem() = runBlocking {
+        source.categories = listOf(category("a"))
+        source.channels = listOf(channel(1, "a"))
+        repository.sync(credentials)
+
+        source.categories = listOf(category("a"), category("b"))
+        now += 1
+        repository.sync(credentials, hideNewCategories = true)
+
+        val categories = repository.categories.first().associate { it.id to it.hidden }
+        assertEquals(mapOf("a" to false, "b" to true), categories)
+    }
+
+    @Test
+    fun esconderEmLoteEMostrarTodas() = runBlocking {
+        source.categories = listOf(category("a"), category("b"), category("c"))
+        source.channels = listOf(channel(1, "a"))
+        repository.sync(credentials)
+
+        repository.setAllCategoriesHidden(true)
+        repository.setCategoriesHidden(mapOf("b" to false, "c" to false))
+        assertEquals(listOf("a"), repository.categories.first().filter { it.hidden }.map { it.id })
+
+        repository.setAllCategoriesHidden(false)
+        assertTrue(repository.categories.first().none { it.hidden })
     }
 
     @Test
@@ -222,7 +250,7 @@ class LibraryRepositoryTest {
         source.channels = listOf(channel(1, "a"), channel(2, "b"), channel(3, "desconhecida"))
         repository.sync(credentials)
         repository.addFavorite(1)
-        repository.setCategoryHidden("a", true)
+        repository.setCategoriesHidden(mapOf("a" to true))
 
         assertEquals(listOf(2L, 3L), search("canal"))
         assertEquals(listOf(1L), repository.favoriteChannels.first().map { it.streamId })
@@ -264,7 +292,7 @@ class LibraryRepositoryTest {
             LiveChannel(4, 4, "Sport Três", "a", null, null),
         )
         repository.sync(credentials)
-        repository.setCategoryHidden("b", true)
+        repository.setCategoriesHidden(mapOf("b" to true))
         val context = ZapContext.Search("sport")
 
         assertEquals(4L, zap(context, 1, forward = true))

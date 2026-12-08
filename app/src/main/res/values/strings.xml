@@ -8,10 +8,10 @@
     <string name="login_tagline">Made for watching live sport, close to real time.</string>
     <string name="account_new">New account</string>
     <string name="account_edit">Edit account</string>
-    <string name="login_help">Sign in with the details your provider gave you: the server, as http://server.com:8080, your username and your password. You can also paste the M3U link into the server field and the rest gets filled in. The app doesn\'t include any channels or lists.</string>
+    <string name="login_help">Sign in with the details your provider gave you: the server, as http://server.com:8080, your username and your password. If you have an M3U link instead, choose “M3U link” above. The app doesn\'t include any channels or lists.</string>
     <string name="login_first_time">The first time can take a while with large lists.</string>
     <string name="field_account_name">Account name (optional)</string>
-    <string name="field_server">Server or M3U link</string>
+    <string name="field_server">Server</string>
     <string name="field_username">Username</string>
     <string name="field_password">Password</string>
     <string name="sign_in">Sign in</string>
@@ -137,6 +137,9 @@
     <string name="categories_none">No categories.</string>
     <string name="hidden">Hidden</string>
     <string name="visible">Visible</string>
+    <string name="hide_all">Hide all</string>
+    <string name="show_all">Show all</string>
+    <string name="categories_visible_count">%1$d of %2$d visible</string>
     <string name="remove_account_warning">Removing deletes this account and its favorites, progress, hidden categories and guide on this device.</string>
     <string name="account_in_use_suffix">\u0020· account in use</string>
     <string name="remove">Remove</string>
@@ -212,4 +215,20 @@
         <item quantity="other">, %d connections</item>
     </plurals>
     <string name="app_version" translatable="false">Offside IPTV %1$s</string>
+    <string name="login_mode_xtream">Server and username</string>
+    <string name="login_mode_m3u">M3U link</string>
+    <string name="field_m3u_link">M3U link</string>
+    <string name="login_m3u_help">Paste the link from your provider. The username and password are read from it.</string>
+    <string name="err_m3u_link">This link has no username and password. Use “Server and username” instead.</string>
+    <string name="test_connection">Test connection</string>
+    <string name="test_account_ok">Account active</string>
+    <string name="test_account_until">Account active until %1$s</string>
+    <string name="test_connections">Connections in use: %1$d of %2$d</string>
+    <string name="test_stream_ok">A channel opened in %1$d ms</string>
+    <string name="test_stream_failed">The account works, but a channel did not open: %1$s</string>
+    <string name="hide_new_categories">Hide new categories</string>
+    <string name="hide_new_categories_desc">Categories that appear for the first time start hidden. Then show only the ones you want.</string>
+    <string name="search_categories">Search categories</string>
+    <string name="hide_matching">Hide these</string>
+    <string name="show_matching">Show these</string>
 </resources>

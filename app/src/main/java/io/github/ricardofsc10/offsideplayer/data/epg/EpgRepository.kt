@@ -73,7 +73,7 @@ class EpgRepository(
                 }
             }
         } catch (e: IOException) {
-            throw EpgException("network ${e.javaClass.simpleName}")
+            throw EpgException("network ${networkReason(e)}")
         } catch (e: org.xmlpull.v1.XmlPullParserException) {
             throw EpgException("malformed")
         }
@@ -174,4 +174,17 @@ class EpgRepository(
         const val KEEP_AFTER_MS = 36L * 60 * 60 * 1000
         const val BATCH = 500
     }
+}
+
+/**
+ * O tipo de falha de rede num código fixo. O nome da classe não serve: as classes do OkHttp
+ * ficam com nomes encurtados pelo R8 na versão release.
+ */
+internal fun networkReason(e: IOException): String = when (e) {
+    is java.net.SocketTimeoutException -> "timeout"
+    is java.net.UnknownHostException -> "dns"
+    is java.net.ConnectException -> "connect"
+    is javax.net.ssl.SSLException -> "tls"
+    is java.net.SocketException -> "socket"
+    else -> "io"
 }

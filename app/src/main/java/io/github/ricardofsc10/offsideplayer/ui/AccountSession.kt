@@ -243,12 +243,12 @@ class AccountSession(
         vodSyncJob = scope.launch {
             vodSyncState = SyncState.Running(0)
             vodSyncState = try {
-                val report = vod.sync(credentials) { items -> vodSyncState = SyncState.Running(items) }
+                val report = vod.sync(credentials, account.hideNewCategories) { items -> vodSyncState = SyncState.Running(items) }
                 // Só números, para medir com a conta real sem expor títulos.
                 Diagnostics.note(STATS_TAG, report.logLine())
                 SyncState.Idle
             } catch (e: XtreamException) {
-                Diagnostics.note(STATS_TAG, "vodSync failed reason=${e.javaClass.simpleName}")
+                Diagnostics.note(STATS_TAG, "vodSync failed reason=${e.reason}")
                 SyncState.Failed(
                     e.userMessage(),
                     retryOnNetwork = e is XtreamException.Network || e is XtreamException.Timeout,
@@ -262,7 +262,7 @@ class AccountSession(
      * o formulário o mostrar e a conta não ficar guardada.
      */
     suspend fun firstSync(onProgress: (Int) -> Unit) {
-        val report = library.sync(credentials, onProgress)
+        val report = library.sync(credentials, account.hideNewCategories, onProgress)
         Diagnostics.note(STATS_TAG, report.logLine())
     }
 
@@ -270,7 +270,7 @@ class AccountSession(
         if (syncState is SyncState.Running) return
         syncState = SyncState.Running(0)
         syncState = try {
-            val report = library.sync(credentials) { channels -> syncState = SyncState.Running(channels) }
+            val report = library.sync(credentials, account.hideNewCategories) { channels -> syncState = SyncState.Running(channels) }
             Diagnostics.note(STATS_TAG, report.logLine())
             // Os canais podem ter mudado de nome ou de ID do guia.
             if (epg.info() != null) {
@@ -281,7 +281,7 @@ class AccountSession(
             }
             SyncState.Idle
         } catch (e: XtreamException) {
-            Diagnostics.note(STATS_TAG, "sync failed reason=${e.javaClass.simpleName}")
+            Diagnostics.note(STATS_TAG, "sync failed reason=${e.reason}")
             SyncState.Failed(
                 e.userMessage(),
                 retryOnNetwork = e is XtreamException.Network || e is XtreamException.Timeout,
@@ -297,8 +297,12 @@ class AccountSession(
         scope.launch { vod.removeFromContinue(item.kind, item.id) }
     }
 
-    fun setVodCategoryHidden(kind: VodKind, id: String, hidden: Boolean) {
-        scope.launch { vod.setCategoryHidden(kind, id, hidden) }
+    fun setVodCategoriesHidden(kind: VodKind, changes: Map<String, Boolean>) {
+        scope.launch { vod.setCategoriesHidden(kind, changes) }
+    }
+
+    fun setAllVodCategoriesHidden(kind: VodKind, hidden: Boolean) {
+        scope.launch { vod.setAllCategoriesHidden(kind, hidden) }
     }
 
     /** No scope da sessão, para a última gravação não se perder quando o player fecha. */
@@ -306,8 +310,12 @@ class AccountSession(
         scope.launch { vod.saveProgress(kind, id, seriesId, positionMs, durationMs) }
     }
 
-    fun setCategoryHidden(id: String, hidden: Boolean) {
-        scope.launch { library.setCategoryHidden(id, hidden) }
+    fun setCategoriesHidden(changes: Map<String, Boolean>) {
+        scope.launch { library.setCategoriesHidden(changes) }
+    }
+
+    fun setAllCategoriesHidden(hidden: Boolean) {
+        scope.launch { library.setAllCategoriesHidden(hidden) }
     }
 
     private fun epgMessage(reason: String?): String = when {

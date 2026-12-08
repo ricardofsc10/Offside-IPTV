@@ -182,16 +182,16 @@ data class EpisodeRow(
 
 @Dao
 interface VodDao {
-    // Não toca em `hidden`, para a escolha do utilizador sobreviver às sincronizações.
+    // Como nos canais: não toca em `hidden` de uma categoria que já existe.
     @Query(
         """
         INSERT INTO vod_categories (kind, id, name, position, hidden, syncStamp)
-        VALUES (:kind, :id, :name, :position, 0, :syncStamp)
+        VALUES (:kind, :id, :name, :position, :hidden, :syncStamp)
         ON CONFLICT(kind, id) DO UPDATE SET
             name = excluded.name, position = excluded.position, syncStamp = excluded.syncStamp
         """,
     )
-    suspend fun upsertCategory(kind: VodKind, id: String, name: String, position: Int, syncStamp: Long)
+    suspend fun upsertCategory(kind: VodKind, id: String, name: String, position: Int, syncStamp: Long, hidden: Boolean)
 
     @Upsert
     suspend fun upsertMovies(movies: List<MovieEntity>)
@@ -264,8 +264,11 @@ interface VodDao {
     )
     fun observeSeriesCategories(): Flow<List<VodCategorySummary>>
 
-    @Query("UPDATE vod_categories SET hidden = :hidden WHERE kind = :kind AND id = :id")
-    suspend fun setCategoryHidden(kind: VodKind, id: String, hidden: Boolean)
+    @Query("UPDATE vod_categories SET hidden = :hidden WHERE kind = :kind AND id IN (:ids)")
+    suspend fun setCategoriesHidden(kind: VodKind, ids: List<String>, hidden: Boolean)
+
+    @Query("UPDATE vod_categories SET hidden = :hidden WHERE kind = :kind")
+    suspend fun setAllCategoriesHidden(kind: VodKind, hidden: Boolean)
 
     @Query(
         """
@@ -505,8 +508,4 @@ interface VodDao {
 
     @Query("SELECT * FROM playback_progress WHERE kind = :kind AND id = :id")
     suspend fun progress(kind: ProgressKind, id: Long): PlaybackProgressEntity?
-
-    /** Filmes e episódios começados e por acabar, do mais recente para o mais antigo. */
-    @Query("SELECT * FROM playback_progress WHERE finished = 0 ORDER BY updatedAt DESC LIMIT :limit")
-    fun observeUnfinished(limit: Int): Flow<List<PlaybackProgressEntity>>
 }

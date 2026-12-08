@@ -23,11 +23,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.tv.material3.LocalContentColor
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import io.github.ricardofsc10.offsideplayer.data.epg.EpgGuide
@@ -63,12 +61,6 @@ private val timeFormat = object : ThreadLocal<SimpleDateFormat>() {
 fun formatTime(ms: Long): String = timeFormat.get()!!.format(Date(ms))
 
 fun timeRange(program: EpgProgram): String = "${formatTime(program.startMs)}–${formatTime(program.stopMs)}"
-
-/** Barra fina do tempo já passado de um programa. Usa a cor do texto à volta. */
-@Composable
-fun ProgressLine(fraction: Float, modifier: Modifier = Modifier, color: Color = LocalContentColor.current) {
-    ProgressRail(fraction, modifier, color = color, track = color.copy(alpha = 0.25f), height = 3.dp)
-}
 
 /**
  * Painel ao lado da lista: o canal com foco, o que está a dar, a descrição e o que vem a seguir.

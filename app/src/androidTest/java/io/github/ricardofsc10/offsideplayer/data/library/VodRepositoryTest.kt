@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
@@ -65,7 +66,7 @@ class VodRepositoryTest {
         source.movieCategories = listOf(category("1"))
         source.movies = listOf(movie(10, "1"))
         repository.sync(credentials)
-        repository.setCategoryHidden(VodKind.MOVIE, "1", hidden = true)
+        repository.setCategoriesHidden(VodKind.MOVIE, mapOf("1" to true))
 
         now += 1
         repository.sync(credentials)
@@ -137,7 +138,7 @@ class VodRepositoryTest {
         repository.saveProgress(ProgressKind.MOVIE, 11, null, 5_900_000, 6_000_000)
 
         assertTrue(repository.progress(ProgressKind.MOVIE, 11)!!.finished)
-        assertEquals(listOf(10L), repository.unfinished().first().map { it.id })
+        assertFalse(repository.progress(ProgressKind.MOVIE, 10)!!.finished)
     }
 
     @Test

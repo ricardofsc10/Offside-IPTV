@@ -33,6 +33,9 @@ sealed interface ZapContext {
     data class Search(val query: String) : ZapContext
 }
 
+/** Abaixo do limite de 999 parâmetros por consulta das versões antigas do SQLite. */
+internal const val SQL_IDS_PER_QUERY = 500
+
 class LibraryRepository(
     private val database: LibraryDatabase,
     private val source: XtreamSource,
@@ -100,9 +103,14 @@ class LibraryRepository(
 
     /**
      * Atualiza a biblioteca a partir do servidor. Só apaga o que desapareceu depois de ler tudo
-     * com sucesso, por isso uma falha a meio não perde canais nem favoritos.
+     * com sucesso, por isso uma falha a meio não perde canais nem favoritos. Com [hideNewCategories],
+     * as categorias que aparecem pela primeira vez ficam escondidas.
      */
-    suspend fun sync(credentials: XtreamCredentials, onProgress: (channels: Int) -> Unit = {}): LiveSyncReport {
+    suspend fun sync(
+        credentials: XtreamCredentials,
+        hideNewCategories: Boolean = false,
+        onProgress: (channels: Int) -> Unit = {},
+    ): LiveSyncReport {
         val stamp = clock()
         val account = source.login(credentials)
         val categories = source.categories(credentials)
@@ -127,7 +135,7 @@ class LibraryRepository(
 
         database.withTransaction {
             categories.forEachIndexed { index, category ->
-                dao.upsertCategory(category.id, category.name, index, stamp)
+                dao.upsertCategory(category.id, category.name, index, stamp, hidden = hideNewCategories)
             }
             dao.deleteCategoriesNotIn(stamp)
             dao.deleteChannelsNotIn(stamp)
@@ -145,7 +153,17 @@ class LibraryRepository(
         return LiveSyncReport(total, withEpgId, withArchive, maxArchiveDays, clock() - stamp)
     }
 
-    suspend fun setCategoryHidden(id: String, hidden: Boolean) = dao.setCategoryHidden(id, hidden)
+    /**
+     * Várias categorias numa só transação. Cada escrita volta a correr as consultas que dependem
+     * das categorias, por isso gravar uma de cada vez tornava a lista lenta.
+     */
+    suspend fun setCategoriesHidden(changes: Map<String, Boolean>) = database.withTransaction {
+        changes.entries.groupBy({ it.value }, { it.key }).forEach { (hidden, ids) ->
+            ids.chunked(SQL_IDS_PER_QUERY).forEach { dao.setCategoriesHidden(it, hidden) }
+        }
+    }
+
+    suspend fun setAllCategoriesHidden(hidden: Boolean) = dao.setAllCategoriesHidden(hidden)
 
     suspend fun addFavorite(streamId: Long) = dao.addFavorite(FavoriteEntity(streamId, clock()))
 

@@ -94,6 +94,21 @@ sealed class XtreamException(message: String) : Exception(message) {
     class ServerError(val code: Int) : XtreamException("server error")
     class MalformedResponse : XtreamException("malformed response")
     class EmptyLibrary : XtreamException("empty library")
+
+    /**
+     * Um código fixo para o registo de diagnóstico. O nome da classe não serve, porque o R8
+     * encurta-o na versão release (aparecia `gw3` em vez de `Network`).
+     */
+    val reason: String
+        get() = when (this) {
+            is Network -> "network"
+            is Timeout -> "timeout"
+            is InvalidCredentials -> "invalid_credentials"
+            is AccountInactive -> "account_inactive"
+            is ServerError -> "server_error_$code"
+            is MalformedResponse -> "malformed_response"
+            is EmptyLibrary -> "empty_library"
+        }
 }
 
 /** O que a biblioteca precisa do servidor. */

@@ -13,6 +13,7 @@ import android.view.SurfaceView
 import androidx.annotation.OptIn
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.setValue
 import androidx.media3.common.C
 import androidx.media3.common.Format
@@ -77,7 +78,7 @@ class VodPlayback(
 ) {
     var status by mutableStateOf<VodStatus>(VodStatus.Opening)
         private set
-    var positionMs by mutableStateOf(0L)
+    var positionMs by mutableLongStateOf(0L)
         private set
     var durationMs by mutableStateOf<Long?>(null)
         private set
@@ -257,8 +258,6 @@ class VodPlayback(
         player.playWhenReady = true
         updateStatus()
     }
-
-    val isPaused: Boolean get() = !player.playWhenReady
 
     fun seekTo(targetMs: Long) {
         player.seekTo(targetMs)
