@@ -14,6 +14,14 @@ import io.github.ricardofsc10.offsideplayer.ui.theme.BarListItem
 import android.app.Activity
 import androidx.activity.compose.BackHandler
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -199,12 +207,7 @@ fun SettingsScreen(viewModel: AppViewModel, onManageCategories: () -> Unit) {
             )
         }
         item {
-            // A troca reinicia a app, que é a única forma de todos os textos mudarem.
-            val activity = LocalContext.current as Activity
-            val language = remember { AppLanguage.read(activity) }
-            SettingItem(tr(R.string.language), tr(R.string.language_desc), languageLabel(language)) {
-                AppLanguage.change(activity, LanguageChoices.next(language, AppLanguage.available))
-            }
+            LanguageItem()
         }
         item {
             Text(
@@ -321,6 +324,38 @@ private fun SettingItem(title: String, description: String, value: String, onCli
 private fun withoutQuery(url: String): String =
     if ('?' in url) url.substringBefore('?') + "?…" else url
 
+
+/**
+ * A língua escolhe-se com as setas para os lados, e só o OK aplica. A troca reinicia a app, que é
+ * a única forma de todos os textos mudarem, por isso não pode acontecer a cada tecla.
+ */
+@Composable
+private fun LanguageItem() {
+    val activity = LocalContext.current as Activity
+    val current = remember { AppLanguage.read(activity) }
+    var pending by remember { mutableStateOf(current) }
+    // Em árabe a linha está espelhada, e a seta da direita aponta para trás.
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    BarListItem(
+        selected = false,
+        onClick = { if (pending != current) AppLanguage.change(activity, pending) },
+        headlineContent = { Text(tr(R.string.language)) },
+        supportingContent = {
+            Text(if (pending != current) tr(R.string.language_apply, languageLabel(pending)) else tr(R.string.language_desc))
+        },
+        trailingContent = { Text("‹  ${languageLabel(pending)}  ›", style = MaterialTheme.typography.titleMedium) },
+        modifier = Modifier
+            .onPreviewKeyEvent { event ->
+                if (event.key != Key.DirectionLeft && event.key != Key.DirectionRight) return@onPreviewKeyEvent false
+                if (event.type == KeyEventType.KeyDown) {
+                    pending = LanguageChoices.step(pending, AppLanguage.available, forward = (event.key == Key.DirectionRight) != rtl)
+                }
+                true
+            }
+            // Ao sair da linha sem OK, volta a mostrar a língua em uso.
+            .onFocusChanged { if (!it.hasFocus) pending = current },
+    )
+}
 
 private fun languageLabel(choice: String?): String = choice?.let(LanguageChoices::nativeName) ?: tr(R.string.automatic)
 
