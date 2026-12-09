@@ -165,6 +165,19 @@ class LibraryRepository(
 
     suspend fun setAllCategoriesHidden(hidden: Boolean) = dao.setAllCategoriesHidden(hidden)
 
+    /**
+     * Guarda a ordem das categorias escolhida pelo utilizador. Pode vir só parte delas, como as
+     * visíveis no ecrã principal: as outras ficam onde estavam ([CategoryOrder.merge]). As que o
+     * fornecedor acrescentar depois aparecem no fim.
+     */
+    suspend fun setCategoryOrder(orderedIds: List<String>) = database.withTransaction {
+        CategoryOrder.merge(dao.categoryIdsInOrder(), orderedIds)
+            .forEachIndexed { index, id -> dao.setCategoryUserPosition(id, index) }
+    }
+
+    /** Volta à ordem do fornecedor. */
+    suspend fun resetCategoryOrder() = dao.resetCategoryOrder()
+
     suspend fun addFavorite(streamId: Long) = dao.addFavorite(FavoriteEntity(streamId, clock()))
 
     suspend fun removeFavorite(streamId: Long) = dao.removeFavorite(streamId)

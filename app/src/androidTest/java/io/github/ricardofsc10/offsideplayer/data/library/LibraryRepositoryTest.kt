@@ -100,6 +100,34 @@ class LibraryRepositoryTest {
     }
 
     @Test
+    fun ordemDoUtilizadorSobreviveASincronizacaoENovasVaoParaOFim() = runBlocking {
+        source.categories = listOf(category("a"), category("b"), category("c"))
+        source.channels = listOf(channel(1, "a"))
+        repository.sync(credentials)
+        repository.setCategoryOrder(listOf("c", "a", "b"))
+        assertEquals(listOf("c", "a", "b"), repository.categories.first().map { it.id })
+
+        // O fornecedor troca a ordem, tira "a" e acrescenta "e" e "d".
+        source.categories = listOf(category("e"), category("b"), category("d"), category("c"))
+        now += 1
+        repository.sync(credentials)
+
+        assertEquals(listOf("c", "b", "e", "d"), repository.categories.first().map { it.id })
+    }
+
+    @Test
+    fun voltarAOrdemDoFornecedor() = runBlocking {
+        source.categories = listOf(category("a"), category("b"), category("c"))
+        source.channels = listOf(channel(1, "a"))
+        repository.sync(credentials)
+        repository.setCategoryOrder(listOf("b", "c", "a"))
+
+        repository.resetCategoryOrder()
+
+        assertEquals(listOf("a", "b", "c"), repository.categories.first().map { it.id })
+    }
+
+    @Test
     fun favoritoSobreviveEDesapareceComOCanal() = runBlocking {
         source.categories = listOf(category("a"))
         source.channels = listOf(channel(1, "a"), channel(2, "a"))

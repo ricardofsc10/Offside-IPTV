@@ -318,6 +318,18 @@ class AccountSession(
         scope.launch { library.setAllCategoriesHidden(hidden) }
     }
 
+    /** A ordem das categorias de canais, ou de filmes ou séries com [kind]. Nula volta à do fornecedor. */
+    fun setCategoryOrder(kind: VodKind?, orderedIds: List<String>?) {
+        scope.launch {
+            when {
+                kind == null && orderedIds == null -> library.resetCategoryOrder()
+                kind == null -> library.setCategoryOrder(orderedIds!!)
+                orderedIds == null -> vod.resetCategoryOrder(kind)
+                else -> vod.setCategoryOrder(kind, orderedIds)
+            }
+        }
+    }
+
     private fun epgMessage(reason: String?): String = when {
         reason == null -> tr(R.string.epg_err_unknown)
         reason.startsWith("network") -> tr(R.string.epg_err_network)

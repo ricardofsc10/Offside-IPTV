@@ -3,8 +3,6 @@
     <string name="app_name" translatable="false">Offside IPTV</string>
     <string name="format_mpeg_ts" translatable="false">MPEG-TS</string>
     <string name="format_hls" translatable="false">HLS</string>
-    <string name="language_portuguese" translatable="false">Português</string>
-    <string name="language_english" translatable="false">English</string>
     <string name="login_tagline">Made for watching live sport, close to real time.</string>
     <string name="account_new">New account</string>
     <string name="account_edit">Edit account</string>
@@ -160,7 +158,7 @@
     <string name="tunneling">Tunneled playback</string>
     <string name="tunneling_desc">Experimental, may improve smoothness</string>
     <string name="player_stats">Player statistics</string>
-    <string name="player_stats_desc">Resolution, buffer and dropped frames</string>
+    <string name="player_stats_desc">Resolution, buffer and dropped frames. The Info button shows them again</string>
     <string name="diagnostics_keep">Keep diagnostics</string>
     <string name="diagnostics_keep_desc">Keeps technical data about channels and errors on this device, with no accounts, channels or addresses. Turning it off deletes everything.</string>
     <string name="diagnostics_send">Send diagnostics</string>
@@ -231,4 +229,10 @@
     <string name="search_categories">Search categories</string>
     <string name="hide_matching">Hide these</string>
     <string name="show_matching">Show these</string>
+    <string name="stats_on_zap">On channel change</string>
+    <string name="stats_always">Always</string>
+    <string name="sort_a_z">A–Z</string>
+    <string name="sort_provider">Provider order</string>
+    <string name="categories_move_hint">To change the order, hold OK on a category in Channels, Movies or Series.</string>
+    <string name="categories_move_active">Use ↑ and ↓ to move it, then OK to place it.</string>
 </resources>

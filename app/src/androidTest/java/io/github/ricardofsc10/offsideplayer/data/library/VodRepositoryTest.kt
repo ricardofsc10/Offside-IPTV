@@ -75,6 +75,25 @@ class VodRepositoryTest {
     }
 
     @Test
+    fun ordemDasCategoriasDeFilmesNaoMexeNasSeries() = runBlocking {
+        source.movieCategories = listOf(category("1", "Ação"), category("2", "Drama"), category("3", "Terror"))
+        source.seriesCategories = listOf(category("1", "Comédia"), category("2", "Crime"))
+        repository.sync(credentials)
+
+        repository.setCategoryOrder(VodKind.MOVIE, listOf("3", "1"))
+        source.movieCategories = listOf(category("4", "Novos"), category("1", "Ação"), category("2", "Drama"), category("3", "Terror"))
+        now += 1
+        repository.sync(credentials)
+
+        // Só se moveram "3" e "1", que trocam de lugar. "2" fica onde estava e "4", nova, vai para o fim.
+        assertEquals(listOf("3", "2", "1", "4"), repository.movieCategories.first().map { it.id })
+        assertEquals(listOf("1", "2"), repository.seriesCategories.first().map { it.id })
+
+        repository.resetCategoryOrder(VodKind.MOVIE)
+        assertEquals(listOf("4", "1", "2", "3"), repository.movieCategories.first().map { it.id })
+    }
+
+    @Test
     fun apagaOQueDesapareceuEOProgressoDele() = runBlocking {
         source.movies = listOf(movie(10, null), movie(11, null))
         source.series = listOf(series(20, null))

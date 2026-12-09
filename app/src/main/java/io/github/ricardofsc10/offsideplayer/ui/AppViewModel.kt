@@ -160,6 +160,7 @@ class AppViewModel(private val application: Application) : AndroidViewModel(appl
     fun setAllVodCategoriesHidden(kind: VodKind, hidden: Boolean) = active.setAllVodCategoriesHidden(kind, hidden)
     fun setCategoriesHidden(changes: Map<String, Boolean>) = active.setCategoriesHidden(changes)
     fun setAllCategoriesHidden(hidden: Boolean) = active.setAllCategoriesHidden(hidden)
+    fun setCategoryOrder(kind: VodKind?, orderedIds: List<String>?) = active.setCategoryOrder(kind, orderedIds)
     fun saveProgress(kind: ProgressKind, id: Long, seriesId: Long?, positionMs: Long, durationMs: Long) =
         active.saveProgress(kind, id, seriesId, positionMs, durationMs)
 

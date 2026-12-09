@@ -54,6 +54,27 @@ enum class VideoFit(@StringRes private val labelRes: Int) {
     val label: String get() = tr(labelRes)
 }
 
+/** Quando as estatísticas do player aparecem por cima da imagem. */
+enum class StatsMode(@StringRes private val labelRes: Int) {
+    OFF(R.string.off),
+    /** Com o banner do canal, ao abrir ou mudar de canal, e uns segundos depois da primeira imagem. */
+    ON_ZAP(R.string.stats_on_zap),
+    /** Sempre no ecrã, para analisar um stream. */
+    ALWAYS(R.string.stats_always),
+    ;
+
+    val label: String get() = tr(labelRes)
+
+    companion object {
+        /**
+         * O modo guardado, ou o da versão antiga, que só tinha ligado e desligado. Quem as tinha
+         * ligadas continua a vê-las, agora ao mudar de canal.
+         */
+        fun stored(name: String?, legacyOn: Boolean?): StatsMode =
+            entries.firstOrNull { it.name == name } ?: if (legacyOn == true) ON_ZAP else OFF
+    }
+}
+
 enum class FormatPreference(@StringRes private val labelRes: Int) {
     AUTOMATIC(R.string.automatic),
     MPEG_TS(R.string.format_mpeg_ts),
@@ -68,7 +89,7 @@ data class PlayerSettings(
     val frameRate: FrameRateMode = FrameRateMode.ALWAYS,
     val format: FormatPreference = FormatPreference.AUTOMATIC,
     val tunneling: Boolean = false,
-    val stats: Boolean = false,
+    val stats: StatsMode = StatsMode.OFF,
     val videoFit: VideoFit = VideoFit.FIT,
     /** Guarda neste aparelho dados técnicos para o relatório de diagnóstico. Só com o consentimento do utilizador. */
     val diagnostics: Boolean = false,
@@ -85,7 +106,7 @@ class SettingsStore(context: Context) {
             frameRate = enumOf(prefs[FRAME_RATE], FrameRateMode.ALWAYS),
             format = enumOf(prefs[FORMAT], FormatPreference.AUTOMATIC),
             tunneling = prefs[TUNNELING] ?: false,
-            stats = prefs[STATS] ?: false,
+            stats = StatsMode.stored(prefs[STATS_MODE], prefs[STATS]),
             videoFit = enumOf(prefs[VIDEO_FIT], VideoFit.FIT),
             diagnostics = prefs[DIAGNOSTICS] ?: false,
         )
@@ -97,7 +118,7 @@ class SettingsStore(context: Context) {
             prefs[FRAME_RATE] = settings.frameRate.name
             prefs[FORMAT] = settings.format.name
             prefs[TUNNELING] = settings.tunneling
-            prefs[STATS] = settings.stats
+            prefs[STATS_MODE] = settings.stats.name
             prefs[VIDEO_FIT] = settings.videoFit.name
             prefs[DIAGNOSTICS] = settings.diagnostics
         }
@@ -117,7 +138,9 @@ class SettingsStore(context: Context) {
         val FRAME_RATE: Preferences.Key<String> = stringPreferencesKey("frame_rate")
         val FORMAT: Preferences.Key<String> = stringPreferencesKey("format")
         val TUNNELING: Preferences.Key<Boolean> = booleanPreferencesKey("tunneling")
+        /** O interruptor antigo das estatísticas, só lido para a migração para [STATS_MODE]. */
         val STATS: Preferences.Key<Boolean> = booleanPreferencesKey("stats")
+        val STATS_MODE: Preferences.Key<String> = stringPreferencesKey("stats_mode")
         val VIDEO_FIT: Preferences.Key<String> = stringPreferencesKey("video_fit")
         val DIAGNOSTICS: Preferences.Key<Boolean> = booleanPreferencesKey("diagnostics")
         val EPG_URL: Preferences.Key<String> = stringPreferencesKey("epg_url")

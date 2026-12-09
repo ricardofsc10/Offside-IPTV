@@ -1,6 +1,7 @@
 package io.github.ricardofsc10.offsideplayer.data.library
 
 import androidx.paging.PagingSource
+import androidx.room.ColumnInfo
 import androidx.room.Dao
 import androidx.room.Entity
 import androidx.room.Index
@@ -20,6 +21,8 @@ data class VodCategoryEntity(
     val position: Int,
     val hidden: Boolean,
     val syncStamp: Long,
+    /** Como em [CategoryEntity.userPosition]. */
+    @ColumnInfo(defaultValue = "NULL") val userPosition: Int? = null,
 )
 
 // Sem índice no nome: a pesquisa usa LIKE '%texto%', que não o aproveita, e o índice só
@@ -249,7 +252,7 @@ interface VodDao {
         SELECT c.id, c.name, c.hidden, COUNT(m.streamId) AS itemCount
         FROM vod_categories c LEFT JOIN movies m ON m.categoryId = c.id
         WHERE c.kind = 'MOVIE'
-        GROUP BY c.id ORDER BY c.position
+        GROUP BY c.id ORDER BY $CATEGORY_ORDER
         """,
     )
     fun observeMovieCategories(): Flow<List<VodCategorySummary>>
@@ -259,7 +262,7 @@ interface VodDao {
         SELECT c.id, c.name, c.hidden, COUNT(s.seriesId) AS itemCount
         FROM vod_categories c LEFT JOIN series s ON s.categoryId = c.id
         WHERE c.kind = 'SERIES'
-        GROUP BY c.id ORDER BY c.position
+        GROUP BY c.id ORDER BY $CATEGORY_ORDER
         """,
     )
     fun observeSeriesCategories(): Flow<List<VodCategorySummary>>
@@ -269,6 +272,15 @@ interface VodDao {
 
     @Query("UPDATE vod_categories SET hidden = :hidden WHERE kind = :kind")
     suspend fun setAllCategoriesHidden(kind: VodKind, hidden: Boolean)
+
+    @Query("UPDATE vod_categories SET userPosition = :userPosition WHERE kind = :kind AND id = :id")
+    suspend fun setCategoryUserPosition(kind: VodKind, id: String, userPosition: Int)
+
+    @Query("UPDATE vod_categories SET userPosition = NULL WHERE kind = :kind")
+    suspend fun resetCategoryOrder(kind: VodKind)
+
+    @Query("SELECT c.id FROM vod_categories c WHERE c.kind = :kind ORDER BY $CATEGORY_ORDER")
+    suspend fun categoryIdsInOrder(kind: VodKind): List<String>
 
     @Query(
         """

@@ -12,6 +12,7 @@ import io.github.ricardofsc10.offsideplayer.ui.theme.ScreenPadding
 import io.github.ricardofsc10.offsideplayer.ui.theme.BroadcastHeader
 import io.github.ricardofsc10.offsideplayer.ui.theme.BarButton
 import io.github.ricardofsc10.offsideplayer.ui.theme.BarListItem
+import io.github.ricardofsc10.offsideplayer.ui.theme.Pal
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -133,6 +134,11 @@ fun ManageCategoriesScreen(viewModel: AppViewModel) {
             CategoryTab.SERIES -> series.map { CategoryLine(it.id, it.name, it.itemCount, it.hidden) }
         }
     }
+    fun sortAlphabetically(lines: List<CategoryLine>) =
+        viewModel.setCategoryOrder(tab.vodKind, lines.sortedBy { TextNormalizer.normalize(it.name) }.map { it.id })
+
+    fun resetOrder() = viewModel.setCategoryOrder(tab.vodKind, null)
+
     val overrides = shown[tab]
     val lines = if (overrides.isNullOrEmpty()) dbLines else dbLines.map { line -> overrides[line.id]?.let { line.copy(hidden = it) } ?: line }
     // Quando a base de dados já tem o valor mostrado, a cópia local deixa de ser precisa.
@@ -208,6 +214,8 @@ fun ManageCategoriesScreen(viewModel: AppViewModel) {
                     if (needle.isEmpty()) {
                         BarButton(onClick = { setAll(true, lines) }) { Text(tr(R.string.hide_all)) }
                         BarButton(onClick = { setAll(false, lines) }) { Text(tr(R.string.show_all)) }
+                        BarButton(onClick = { sortAlphabetically(lines) }) { Text(tr(R.string.sort_a_z)) }
+                        BarButton(onClick = { resetOrder() }) { Text(tr(R.string.sort_provider)) }
                     } else {
                         BarButton(onClick = { setSome(true, listed) }) { Text(tr(R.string.hide_matching)) }
                         BarButton(onClick = { setSome(false, listed) }) { Text(tr(R.string.show_matching)) }
@@ -218,6 +226,14 @@ fun ManageCategoriesScreen(viewModel: AppViewModel) {
                         modifier = Modifier.align(Alignment.CenterVertically).padding(start = 8.dp),
                     )
                 }
+            }
+            item {
+                Text(
+                    tr(R.string.categories_move_hint),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = Pal.Muted,
+                    modifier = Modifier.padding(bottom = 8.dp),
+                )
             }
         }
         if (lines.isEmpty()) {

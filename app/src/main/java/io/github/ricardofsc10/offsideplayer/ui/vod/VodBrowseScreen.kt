@@ -1,6 +1,8 @@
 package io.github.ricardofsc10.offsideplayer.ui.vod
 
 import io.github.ricardofsc10.offsideplayer.ui.text.tr
+import io.github.ricardofsc10.offsideplayer.ui.components.movableCategory
+import io.github.ricardofsc10.offsideplayer.ui.components.rememberCategoryMover
 import io.github.ricardofsc10.offsideplayer.R
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.layout.PaddingValues
@@ -94,10 +96,10 @@ fun VodBrowseScreen(
     val items = browser.items.collectAsLazyPagingItems()
     val focusManager = LocalFocusManager.current
 
-    val shelves = remember(categories) {
-        listOf(VodShelf.Search, VodShelf.Continue, VodShelf.Favorites) +
-            categories.orEmpty().map { VodShelf.Category(it.id, it.name) }
-    }
+    // Carregar sem largar o OK numa categoria apanha-a para a mudar de lugar.
+    val mover = rememberCategoryMover(categories.orEmpty().map { it.id }, browser::setCategoryOrder)
+    val shelves = listOf(VodShelf.Search, VodShelf.Continue, VodShelf.Favorites) +
+        mover.arrange(categories.orEmpty()) { it.id }.map { VodShelf.Category(it.id, it.name) }
     // Na primeira visita, abre a primeira categoria. Depois, fica a última escolha.
     LaunchedEffect(categories) {
         val loaded = categories ?: return@LaunchedEffect
@@ -165,14 +167,36 @@ fun VodBrowseScreen(
                 modifier = Modifier.focusRestorer(shelfFocus),
             ) {
                 items(shelves, key = ::shelfKey) { entry ->
+                    val categoryId = (entry as? VodShelf.Category)?.id
+                    val picked = categoryId != null && mover.picked == categoryId
                     BarListItem(
-                        selected = entry == shelf,
+                        selected = entry == shelf || picked,
                         onClick = {
-                            browser.select(entry)
-                            focusManager.moveFocus(FocusDirection.Right)
+                            when {
+                                picked -> mover.drop()
+                                mover.picked == null -> {
+                                    browser.select(entry)
+                                    focusManager.moveFocus(FocusDirection.Right)
+                                }
+                            }
+                        },
+                        onLongClick = if (categoryId != null) {
+                            {
+                                if (mover.picked == null) {
+                                    mover.pick(categoryId, shelves.mapNotNull { (it as? VodShelf.Category)?.id })
+                                }
+                            }
+                        } else {
+                            null
                         },
                         headlineContent = { Text(shelfLabel(entry), maxLines = 1) },
+                        trailingContent = if (picked) {
+                            { Text("↑↓", style = MaterialTheme.typography.bodyMedium) }
+                        } else {
+                            null
+                        },
                         modifier = Modifier
+                            .then(if (categoryId != null) Modifier.movableCategory(mover, categoryId) else Modifier)
                             .then(if (entry == shelf) Modifier.focusRequester(shelfFocus) else Modifier)
                             // Por cima da primeira prateleira está o menu. Sem isto, o ▲ ia para a
                             // caixa de pesquisa, que fica um pouco mais acima, à direita.

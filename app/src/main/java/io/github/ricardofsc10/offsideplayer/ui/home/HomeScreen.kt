@@ -51,6 +51,8 @@ import io.github.ricardofsc10.offsideplayer.ui.theme.BroadcastHeader
 import io.github.ricardofsc10.offsideplayer.ui.theme.BarListItem
 import io.github.ricardofsc10.offsideplayer.ui.theme.BarButton
 import io.github.ricardofsc10.offsideplayer.ui.components.rememberNow
+import io.github.ricardofsc10.offsideplayer.ui.components.movableCategory
+import io.github.ricardofsc10.offsideplayer.ui.components.rememberCategoryMover
 
 private const val SEARCH_KEY = "search"
 
@@ -74,7 +76,9 @@ fun HomeScreen(
     val categories by viewModel.library.categories.collectAsStateWithLifecycle(initialValue = null)
     val favorites by viewModel.library.favoriteChannels.collectAsStateWithLifecycle(initialValue = null)
     val favoriteList = favorites.orEmpty()
-    val visible = categories?.filterNot { it.hidden }
+    val dbVisible = categories?.filterNot { it.hidden }
+    val mover = rememberCategoryMover(dbVisible.orEmpty().map { it.id }) { viewModel.setCategoryOrder(null, it) }
+    val visible = dbVisible?.let { list -> mover.arrange(list) { it.id } }
     val guide by viewModel.guide.collectAsStateWithLifecycle()
     val now = rememberNow()
     // Muda de minuto a minuto e quando o guia ou as categorias escondidas mudam.
@@ -197,17 +201,47 @@ fun HomeScreen(
         }
 
         if (!visible.isNullOrEmpty()) {
-            item { SectionLabel(tr(R.string.categories)) }
+            item {
+                Row(verticalAlignment = Alignment.Bottom) {
+                    SectionLabel(tr(R.string.categories))
+                    if (mover.picked != null) {
+                        Text(
+                            tr(R.string.categories_move_active),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = Pal.Muted,
+                            modifier = Modifier.padding(start = 16.dp, bottom = 8.dp),
+                        )
+                    }
+                }
+            }
             items(visible, key = ::categoryKey) { category ->
+                val picked = mover.picked == category.id
                 BarListItem(
-                    selected = false,
+                    selected = picked,
                     onClick = {
-                        onFocusKeyChange(categoryKey(category))
-                        onOpenCategory(category)
+                        when (mover.picked) {
+                            category.id -> mover.drop()
+                            null -> {
+                                onFocusKeyChange(categoryKey(category))
+                                onOpenCategory(category)
+                            }
+                        }
+                    },
+                    // Carregar sem largar apanha a categoria para a mudar de lugar.
+                    onLongClick = {
+                        if (mover.picked == null) {
+                            onFocusKeyChange(categoryKey(category))
+                            mover.pick(category.id, visible.map { it.id })
+                        }
                     },
                     headlineContent = { Text(category.name, maxLines = 1) },
-                    trailingContent = { Text(trPlural(R.plurals.channels_count, category.channelCount), style = MaterialTheme.typography.bodyMedium) },
-                    modifier = Modifier.focusTargetFor(categoryKey(category)),
+                    trailingContent = {
+                        Text(
+                            if (picked) "↑↓" else trPlural(R.plurals.channels_count, category.channelCount),
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                    },
+                    modifier = Modifier.focusTargetFor(categoryKey(category)).movableCategory(mover, category.id),
                 )
             }
         } else if (visible != null) {

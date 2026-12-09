@@ -155,7 +155,7 @@
     <string name="tunneling">Reprodução em túnel</string>
     <string name="tunneling_desc">Experimental, pode melhorar a fluidez</string>
     <string name="player_stats">Estatísticas no player</string>
-    <string name="player_stats_desc">Resolução, buffer e imagens perdidas</string>
+    <string name="player_stats_desc">Resolução, buffer e imagens perdidas. O botão Info mostra-as de novo</string>
     <string name="diagnostics_keep">Guardar diagnóstico</string>
     <string name="diagnostics_keep_desc">Guarda neste aparelho dados técnicos dos canais e dos erros, sem contas, canais nem endereços. Ao desligar, apaga tudo.</string>
     <string name="diagnostics_send">Enviar diagnóstico</string>
@@ -225,4 +225,10 @@
     <string name="search_categories">Pesquisar categorias</string>
     <string name="hide_matching">Esconder estas</string>
     <string name="show_matching">Mostrar estas</string>
+    <string name="stats_on_zap">Ao mudar de canal</string>
+    <string name="stats_always">Sempre</string>
+    <string name="sort_a_z">A–Z</string>
+    <string name="sort_provider">Ordem do fornecedor</string>
+    <string name="categories_move_hint">Para mudar a ordem, carregue sem largar no OK numa categoria em Canais, Filmes ou Séries.</string>
+    <string name="categories_move_active">Use ↑ e ↓ para a mover e OK para a fixar.</string>
 </resources>
