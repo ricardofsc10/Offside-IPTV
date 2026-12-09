@@ -28,11 +28,13 @@ class LanguageChoicesTest {
     }
 
     @Test
-    fun cadaCliquePassaParaASeguinteEVoltaAAutomatica() {
-        assertEquals("en", LanguageChoices.next(null, available))
-        assertEquals("ar", LanguageChoices.next("en", available))
-        assertEquals("pt-PT", LanguageChoices.next("ar", available))
-        assertNull(LanguageChoices.next("pt-PT", available))
+    fun setasPercorremAsLinguasNosDoisSentidos() {
+        assertEquals("en", LanguageChoices.step(null, available))
+        assertEquals("ar", LanguageChoices.step("en", available))
+        assertEquals("pt-PT", LanguageChoices.step("ar", available))
+        assertNull(LanguageChoices.step("pt-PT", available))
+        assertEquals("pt-PT", LanguageChoices.step(null, available, forward = false))
+        assertEquals("en", LanguageChoices.step("ar", available, forward = false))
     }
 
     @Test

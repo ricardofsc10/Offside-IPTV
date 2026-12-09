@@ -161,7 +161,7 @@
     <string name="diagnostics_send">Enviar diagnóstico</string>
     <string name="diagnostics_send_desc">Mostra um QR que abre no telemóvel uma issue no GitHub, com o relatório</string>
     <string name="language">Idioma</string>
-    <string name="language_desc">A app abre de novo na língua escolhida</string>
+    <string name="language_desc">Use ◀ ▶ para escolher e OK para aplicar</string>
     <string name="epg_field">Guia de programação (EPG): endereço XMLTV</string>
     <string name="on">Ligada</string>
     <string name="off">Desligada</string>
@@ -231,4 +231,5 @@
     <string name="sort_provider">Ordem do fornecedor</string>
     <string name="categories_move_hint">Para mudar a ordem, carregue sem largar no OK numa categoria em Canais, Filmes ou Séries.</string>
     <string name="categories_move_active">Use ↑ e ↓ para a mover e OK para a fixar.</string>
+    <string name="language_apply">Carregue em OK para reiniciar em %1$s</string>
 </resources>

@@ -29,9 +29,15 @@ object LanguageChoices {
         else -> value
     }?.takeIf { it in available }
 
-    /** A opção seguinte, a cada clique: automática, depois cada língua, e de volta a automática. */
-    fun next(current: String?, available: List<String>): String? =
-        available.getOrNull(if (current == null) 0 else available.indexOf(current) + 1)
+    /**
+     * A opção ao lado, com as setas: automática, depois cada língua, e de volta ao princípio.
+     * Para trás com [forward] falso.
+     */
+    fun step(current: String?, available: List<String>, forward: Boolean = true): String? {
+        val options = listOf(null) + available
+        val index = options.indexOf(current).coerceAtLeast(0)
+        return options[Math.floorMod(index + if (forward) 1 else -1, options.size)]
+    }
 
     /** O nome de uma língua escrito nela própria, para quem não lê a atual a encontrar. */
     fun nativeName(tag: String): String {

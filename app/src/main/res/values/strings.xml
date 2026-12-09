@@ -164,7 +164,7 @@
     <string name="diagnostics_send">Send diagnostics</string>
     <string name="diagnostics_send_desc">Shows a QR code that opens a GitHub issue with the report on your phone</string>
     <string name="language">Language</string>
-    <string name="language_desc">The app restarts in the chosen language</string>
+    <string name="language_desc">Use ◀ ▶ to choose, OK to apply</string>
     <string name="epg_field">Programme guide (EPG): XMLTV address</string>
     <string name="on">On</string>
     <string name="off">Off</string>
@@ -235,4 +235,5 @@
     <string name="sort_provider">Provider order</string>
     <string name="categories_move_hint">To change the order, hold OK on a category in Channels, Movies or Series.</string>
     <string name="categories_move_active">Use ↑ and ↓ to move it, then OK to place it.</string>
+    <string name="language_apply">Press OK to restart in %1$s</string>
 </resources>

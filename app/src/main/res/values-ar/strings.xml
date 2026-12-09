@@ -162,7 +162,7 @@
     <string name="diagnostics_send">إرسال التشخيص</string>
     <string name="diagnostics_send_desc">يعرض رمز QR يفتح بلاغًا على GitHub بالتقرير على هاتفك</string>
     <string name="language">اللغة</string>
-    <string name="language_desc">يُعاد تشغيل التطبيق باللغة المختارة</string>
+    <string name="language_desc">استخدم ◀ ▶ للاختيار وOK للتطبيق</string>
     <string name="epg_field">دليل البرامج (EPG): عنوان XMLTV</string>
     <string name="on">مفعّل</string>
     <string name="off">متوقف</string>
@@ -248,4 +248,5 @@
     <string name="sort_provider">ترتيب المزوّد</string>
     <string name="categories_move_hint">لتغيير الترتيب، اضغط مطولًا على OK فوق فئة في القنوات أو الأفلام أو المسلسلات.</string>
     <string name="categories_move_active">استخدم ↑ و↓ لنقلها، ثم OK لتثبيتها.</string>
+    <string name="language_apply">اضغط OK لإعادة التشغيل بـ%1$s</string>
 </resources>
