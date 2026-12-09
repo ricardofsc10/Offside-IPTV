@@ -52,6 +52,9 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -117,6 +120,8 @@ fun VodPlayerScreen(
     var panelOpen by remember { mutableStateOf(false) }
     // Abre sempre no último separador usado. O primeiro é o das legendas.
     var panelTab by remember { mutableStateOf(PanelTab.SUBTITLES) }
+    // Em árabe os separadores do painel ficam da direita para a esquerda, e as setas acompanham-nos.
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     var pendingSeekMs by remember { mutableStateOf<Long?>(null) }
     var seekJob by remember { mutableStateOf<Job?>(null) }
     var confirmKeyDown by remember { mutableStateOf(false) }
@@ -254,7 +259,7 @@ fun VodPlayerScreen(
                 }
                 if (panelOpen && (event.key == Key.DirectionLeft || event.key == Key.DirectionRight)) {
                     if (event.type == KeyEventType.KeyDown) {
-                        val step = if (event.key == Key.DirectionRight) 1 else -1
+                        val step = if ((event.key == Key.DirectionRight) != rtl) 1 else -1
                         val next = (panelTab.ordinal + step).coerceIn(0, PanelTab.entries.lastIndex)
                         panelTab = PanelTab.entries[next]
                     }
@@ -402,7 +407,9 @@ private fun Controls(
         Text(request.title, color = Pal.Text, style = MaterialTheme.typography.headlineSmall, maxLines = 1)
         request.subtitle?.let { Text(it.uppercase(), color = Pal.Green, style = MaterialTheme.typography.labelLarge, maxLines = 1) }
         val fraction = if (durationMs != null && durationMs > 0) (positionMs.toFloat() / durationMs).coerceIn(0f, 1f) else 0f
-        ProgressBar(fraction)
+        // A barra do tempo não se espelha em línguas da direita para a esquerda, como nos outros
+        // players: a seta para a direita avança, e a barra tem de crescer para esse lado.
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) { ProgressBar(fraction) }
         Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
             Text(
                 listOfNotNull(

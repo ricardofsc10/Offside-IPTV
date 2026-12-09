@@ -17,6 +17,14 @@ val keystore = Properties().apply {
     if (keystoreFile.exists()) keystoreFile.inputStream().use(::load)
 }
 
+// As línguas da app: o inglês, que está em values, e uma por cada pasta values-xx com strings.xml.
+// Traduzir a app é só acrescentar a pasta. values-pt-rBR daria "pt-BR".
+val appLanguages: List<String> = listOf("en") + file("src/main/res").listFiles().orEmpty()
+    .filter { it.isDirectory && File(it, "strings.xml").exists() }
+    .mapNotNull { Regex("values-([a-z]{2,3})(?:-r([A-Z]{2}))?").matchEntire(it.name) }
+    .map { match -> match.groupValues[1] + match.groupValues[2].takeIf(String::isNotEmpty)?.let { "-$it" }.orEmpty() }
+    .sorted()
+
 android {
     namespace = "io.github.ricardofsc10.offsideplayer"
     compileSdk = 37
@@ -25,9 +33,10 @@ android {
         applicationId = "io.github.ricardofsc10.offsideplayer"
         minSdk = 30
         targetSdk = 36
-        versionCode = 5
-        versionName = "0.3.2"
+        versionCode = 6
+        versionName = "0.4.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        buildConfigField("String", "LANGUAGES", "\"${appLanguages.joinToString(",")}\"")
     }
 
     signingConfigs {
@@ -60,6 +69,7 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 

@@ -27,7 +27,15 @@ data class CategoryEntity(
     val position: Int,
     val hidden: Boolean,
     val syncStamp: Long,
+    /**
+     * A ordem escolhida pelo utilizador, ou nula para seguir a do fornecedor. Como [hidden], as
+     * sincronizações não lhe tocam. Uma categoria nova fica sem ela e aparece no fim.
+     */
+    @ColumnInfo(defaultValue = "NULL") val userPosition: Int? = null,
 )
+
+/** A ordem das categorias: a do utilizador primeiro, e as que ele não ordenou a seguir, pela do fornecedor. */
+internal const val CATEGORY_ORDER = "c.userPosition IS NULL, c.userPosition, c.position"
 
 @Entity(
     tableName = "channels",
@@ -114,7 +122,7 @@ interface LibraryDao {
         """
         SELECT c.id, c.name, c.hidden, COUNT(ch.streamId) AS channelCount
         FROM categories c LEFT JOIN channels ch ON ch.categoryId = c.id
-        GROUP BY c.id ORDER BY c.position
+        GROUP BY c.id ORDER BY $CATEGORY_ORDER
         """,
     )
     fun observeCategories(): Flow<List<CategorySummary>>
@@ -124,6 +132,15 @@ interface LibraryDao {
 
     @Query("UPDATE categories SET hidden = :hidden")
     suspend fun setAllCategoriesHidden(hidden: Boolean)
+
+    @Query("UPDATE categories SET userPosition = :userPosition WHERE id = :id")
+    suspend fun setCategoryUserPosition(id: String, userPosition: Int)
+
+    @Query("UPDATE categories SET userPosition = NULL")
+    suspend fun resetCategoryOrder()
+
+    @Query("SELECT c.id FROM categories c ORDER BY $CATEGORY_ORDER")
+    suspend fun categoryIdsInOrder(): List<String>
 
     @Query(
         """
@@ -239,7 +256,7 @@ interface LibraryDao {
         ContinueDismissedEntity::class,
         EpgChannelEntity::class, EpgProgramEntity::class, EpgLinkEntity::class, EpgInfoEntity::class,
     ],
-    version = 6,
+    version = 7,
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
         AutoMigration(from = 2, to = 3),
@@ -249,6 +266,8 @@ interface LibraryDao {
         AutoMigration(from = 4, to = 5),
         // Só acrescenta os dias de arquivo de cada canal.
         AutoMigration(from = 5, to = 6),
+        // Só acrescenta a ordem das categorias escolhida pelo utilizador.
+        AutoMigration(from = 6, to = 7),
     ],
 )
 abstract class LibraryDatabase : RoomDatabase() {

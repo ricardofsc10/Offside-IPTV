@@ -1,6 +1,7 @@
 package io.github.ricardofsc10.offsideplayer.ui.settings
 
 import io.github.ricardofsc10.offsideplayer.ui.text.AppLanguage
+import io.github.ricardofsc10.offsideplayer.ui.text.LanguageChoices
 import io.github.ricardofsc10.offsideplayer.ui.text.trPlural
 import io.github.ricardofsc10.offsideplayer.ui.text.tr
 import io.github.ricardofsc10.offsideplayer.R
@@ -41,6 +42,7 @@ import io.github.ricardofsc10.offsideplayer.data.accounts.Account
 import io.github.ricardofsc10.offsideplayer.data.library.SyncInfoEntity
 import io.github.ricardofsc10.offsideplayer.data.library.VodSyncInfoEntity
 import io.github.ricardofsc10.offsideplayer.data.settings.FormatPreference
+import io.github.ricardofsc10.offsideplayer.data.settings.StatsMode
 import io.github.ricardofsc10.offsideplayer.data.settings.FrameRateMode
 import io.github.ricardofsc10.offsideplayer.data.settings.LatencyMode
 import io.github.ricardofsc10.offsideplayer.ui.AppViewModel
@@ -201,8 +203,7 @@ fun SettingsScreen(viewModel: AppViewModel, onManageCategories: () -> Unit) {
             val activity = LocalContext.current as Activity
             val language = remember { AppLanguage.read(activity) }
             SettingItem(tr(R.string.language), tr(R.string.language_desc), languageLabel(language)) {
-                val next = AppLanguage.Choice.entries[(language.ordinal + 1) % AppLanguage.Choice.entries.size]
-                AppLanguage.change(activity, next)
+                AppLanguage.change(activity, LanguageChoices.next(language, AppLanguage.available))
             }
         }
         item {
@@ -234,8 +235,8 @@ fun SettingsScreen(viewModel: AppViewModel, onManageCategories: () -> Unit) {
                 }
             }
             item {
-                SettingItem(tr(R.string.player_stats), tr(R.string.player_stats_desc), onOff(current.stats)) {
-                    viewModel.updateSettings(current.copy(stats = !current.stats))
+                SettingItem(tr(R.string.player_stats), tr(R.string.player_stats_desc), current.stats.label) {
+                    viewModel.updateSettings(current.copy(stats = current.stats.next()))
                 }
             }
             item {
@@ -321,17 +322,14 @@ private fun withoutQuery(url: String): String =
     if ('?' in url) url.substringBefore('?') + "?…" else url
 
 
-private fun languageLabel(choice: AppLanguage.Choice): String = when (choice) {
-    AppLanguage.Choice.AUTOMATIC -> tr(R.string.automatic)
-    AppLanguage.Choice.PORTUGUESE -> tr(R.string.language_portuguese)
-    AppLanguage.Choice.ENGLISH -> tr(R.string.language_english)
-}
+private fun languageLabel(choice: String?): String = choice?.let(LanguageChoices::nativeName) ?: tr(R.string.automatic)
 
 private fun onOff(value: Boolean) = if (value) tr(R.string.on) else tr(R.string.off)
 
 private fun LatencyMode.next() = LatencyMode.entries[(ordinal + 1) % LatencyMode.entries.size]
 private fun FrameRateMode.next() = FrameRateMode.entries[(ordinal + 1) % FrameRateMode.entries.size]
 private fun FormatPreference.next() = FormatPreference.entries[(ordinal + 1) % FormatPreference.entries.size]
+private fun StatsMode.next() = StatsMode.entries[(ordinal + 1) % StatsMode.entries.size]
 
 private fun syncDescription(state: SyncState, info: SyncInfoEntity?): String = when (state) {
     is SyncState.Running -> tr(R.string.sync_running, state.channels)

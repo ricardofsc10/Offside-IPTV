@@ -168,6 +168,14 @@ class VodRepository(
 
     suspend fun setAllCategoriesHidden(kind: VodKind, hidden: Boolean) = dao.setAllCategoriesHidden(kind, hidden)
 
+    /** Como em [LibraryRepository.setCategoryOrder]. */
+    suspend fun setCategoryOrder(kind: VodKind, orderedIds: List<String>) = database.withTransaction {
+        CategoryOrder.merge(dao.categoryIdsInOrder(kind), orderedIds)
+            .forEachIndexed { index, id -> dao.setCategoryUserPosition(kind, id, index) }
+    }
+
+    suspend fun resetCategoryOrder(kind: VodKind) = dao.resetCategoryOrder(kind)
+
     suspend fun isSyncDue(): Boolean = SyncPolicy.isDue(dao.lastSyncAt(), clock())
 
     /**

@@ -65,6 +65,7 @@ import io.github.ricardofsc10.offsideplayer.data.library.ChannelRow
 import io.github.ricardofsc10.offsideplayer.data.library.ZapContext
 import io.github.ricardofsc10.offsideplayer.data.settings.FrameRateMode
 import io.github.ricardofsc10.offsideplayer.data.settings.PlayerSettings
+import io.github.ricardofsc10.offsideplayer.data.settings.StatsMode
 import io.github.ricardofsc10.offsideplayer.data.xtream.StreamFormat
 import io.github.ricardofsc10.offsideplayer.data.xtream.XtreamCredentials
 import io.github.ricardofsc10.offsideplayer.player.LivePlayback
@@ -83,6 +84,8 @@ import kotlinx.coroutines.sync.withLock
 
 private const val ZAP_DEBOUNCE_MS = 400L
 private const val BANNER_MS = 3_000L
+/** Quanto as estatísticas ficam depois da primeira imagem, para se ler o formato e a resolução finais. */
+private const val STATS_AFTER_FIRST_FRAME_MS = 4_000L
 
 @Composable
 fun PlayerScreen(
@@ -131,6 +134,17 @@ fun PlayerScreen(
         bannerVisible = true
         delay(BANNER_MS)
         bannerVisible = false
+    }
+
+    // No modo "ao mudar de canal", as estatísticas acompanham o banner e ficam mais um pouco
+    // depois da primeira imagem, quando a resolução e o codec já são os finais.
+    var statsAfterFirstFrame by remember { mutableStateOf(false) }
+    val firstFrameMs = playback.stats.firstFrameMs
+    LaunchedEffect(firstFrameMs) {
+        if (firstFrameMs == null) return@LaunchedEffect
+        statsAfterFirstFrame = true
+        delay(STATS_AFTER_FIRST_FRAME_MS)
+        statsAfterFirstFrame = false
     }
 
     val guide by viewModel.guide.collectAsStateWithLifecycle()
@@ -202,6 +216,11 @@ fun PlayerScreen(
                 if (panelOpen) return@onPreviewKeyEvent false
                 when (event.key) {
                     // Também funciona num canal com erro, para nunca ficar preso nele.
+                    // Info volta a mostrar o banner e, com elas ligadas, as estatísticas.
+                    Key.Info -> {
+                        if (event.type == KeyEventType.KeyUp) bannerTick++
+                        true
+                    }
                     Key.DirectionUp, Key.DirectionDown -> {
                         if (event.type == KeyEventType.KeyDown) zap(forward = event.key == Key.DirectionDown)
                         true
@@ -261,7 +280,12 @@ fun PlayerScreen(
             }
             if (zapping) neighbors.second?.takeIf { it.streamId != channel.streamId }?.let { NeighborBar(tr(R.string.channel_next), it, guide, now) }
         }
-        if (settings.stats) {
+        val showStats = when (settings.stats) {
+            StatsMode.OFF -> false
+            StatsMode.ON_ZAP -> bannerVisible || panelOpen || statsAfterFirstFrame
+            StatsMode.ALWAYS -> true
+        }
+        if (showStats) {
             Text(
                 statsText(playback.stats),
                 color = Pal.Text,
