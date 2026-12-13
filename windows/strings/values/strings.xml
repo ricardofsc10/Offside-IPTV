@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Textos da versão Windows. Substituem os da app Android (app/src/main/res) com o mesmo nome,
+     ou acrescentam os que só existem no PC. Tudo o resto vem dos ficheiros da app Android. -->
+<resources>
+    <string name="press_back_again">Press Esc again to exit.</string>
+    <string name="vod_controls_hint">Space pauses · ← → skip · ↓ or right-click: picture, audio and subtitles · F full screen</string>
+    <string name="live_controls_hint">↑ ↓ change channel · Wheel or + − volume, M mute · Enter or click: options · I info · F full screen · Esc back</string>
+    <string name="search_channel_hint">Type the channel name.</string>
+    <string name="search_name_hint">Type the name.</string>
+    <string name="favorite_movies_none">No favorites yet. Right-click a movie to add it.</string>
+    <string name="favorite_series_none">No favorites yet. Right-click a series to add it.</string>
+    <string name="categories_move_hint">To change the order, right-click a category in Channels, Movies or Series and choose Move.</string>
+    <string name="categories_move_active">Use ↑ and ↓ or the mouse wheel to move it, then Enter or click to place it.</string>
+    <string name="category_move">Move</string>
+    <string name="language_desc">The app restarts in the chosen language.</string>
+    <string name="language_apply">Restart in %1$s</string>
+    <string name="frame_rate_desc">Switches the monitor to a refresh rate that matches the channel, for smoother motion</string>
+    <string name="frame_rate_seamless">Off</string>
+    <string name="tunneling">Hardware decoding</string>
+    <string name="tunneling_desc">Decodes on the graphics card (Direct3D 11). Turn it off only if the picture shows glitches.</string>
+    <string name="player_stats_desc">Resolution, buffer and dropped frames. The I key shows them again</string>
+    <string name="diagnostics_send_desc">Opens the report in your email or on GitHub, or shows a QR code for your phone</string>
+    <string name="diagnostics_instructions">Open the report on GitHub to describe what happened and submit it (you need a GitHub account), or scan the QR code with your phone. The text below is everything that gets sent.</string>
+    <string name="diagnostics_instructions_email">Open the report in your email app, or scan the QR code with your phone: it\'s an email to %1$s that\'s already written. Describe what happened and send it. The text below is everything that gets sent.</string>
+    <string name="diagnostics_open_email">Open in email</string>
+    <string name="diagnostics_open_github">Open on GitHub</string>
+    <string name="diagnostics_copy">Copy text</string>
+    <string name="copied">Copied</string>
+    <string name="full_screen">Full screen</string>
+    <string name="volume_level">Volume %1$d%%</string>
+    <string name="muted">Muted</string>
+    <string name="mpv_missing">The video player (libmpv-2.dll) is missing next to Offside.exe. Download the full zip again from the Releases page.</string>
+    <string name="gpu_line">Graphics card: %1$s</string>
+    <string name="video_fit_desc">How movies and series fill the screen. You can also change it in the player</string>
+</resources>

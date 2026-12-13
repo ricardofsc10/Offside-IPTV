@@ -1,0 +1,86 @@
+<UserControl x:Class="Offside.App.Screens.Channels.GuidePane"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="clr-namespace:Offside.App.Ui"
+             xmlns:channels="clr-namespace:Offside.App.Screens.Channels"
+             Focusable="False">
+    <!-- O painel do guia ao lado da lista (o ChannelGuidePane da TV). O DataContext é um ChannelGuide. -->
+    <Border Background="{StaticResource Bar}">
+        <StackPanel Visibility="{Binding HasChannel, Converter={StaticResource VisibleIf}}">
+            <Grid Height="64">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="96" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Border Background="{StaticResource Text}" Padding="6,0">
+                    <TextBlock Text="{Binding Tag}" FontSize="12" FontWeight="ExtraBold" Foreground="{StaticResource Ink}"
+                               TextWrapping="Wrap" TextAlignment="Center" MaxHeight="34" TextTrimming="CharacterEllipsis"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+                <Image Grid.Column="1" Width="68" Height="38" Margin="14,0,0,0" Stretch="Uniform" VerticalAlignment="Center"
+                       ui:Artwork.DecodeWidth="136" ui:Artwork.Url="{Binding IconUrl}"
+                       Visibility="{Binding IconUrl, Converter={StaticResource VisibleIf}}" />
+                <TextBlock Grid.Column="2" Text="{Binding Name}" Style="{StaticResource Title}" FontSize="19"
+                           TextWrapping="Wrap" MaxHeight="52" Margin="14,0" VerticalAlignment="Center" />
+            </Grid>
+
+            <StackPanel Margin="20">
+                <TextBlock Text="{Binding EmptyText}" Style="{StaticResource BodyMuted}"
+                           Visibility="{Binding EmptyText, Converter={StaticResource VisibleIf}}" />
+
+                <StackPanel Visibility="{Binding HasCurrent, Converter={StaticResource VisibleIf}}">
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,10"
+                                Visibility="{Binding IsSport, Converter={StaticResource VisibleIf}}">
+                        <Border Background="{StaticResource Red}" Padding="6,2">
+                            <TextBlock Text="{ui:Tr tag_live, Upper=True}" FontSize="11" FontWeight="ExtraBold" Foreground="{StaticResource Text}" />
+                        </Border>
+                        <Border Background="{StaticResource Line}" Padding="6,2" Margin="8,0,0,0"
+                                Visibility="{Binding Competition, Converter={StaticResource VisibleIf}}">
+                            <TextBlock Text="{Binding Competition}" FontSize="11" FontWeight="ExtraBold" Foreground="{StaticResource Text}" />
+                        </Border>
+                    </StackPanel>
+                    <TextBlock Text="{Binding CurrentTitle}" Style="{StaticResource Headline}" FontSize="25"
+                               TextWrapping="Wrap" MaxHeight="100" />
+                    <Grid Margin="0,12,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{Binding TimeRange}" Style="{StaticResource Title}" FontSize="16" VerticalAlignment="Center" />
+                        <channels:Rail Grid.Column="1" Height="4" Margin="12,0" VerticalAlignment="Center"
+                                       Fraction="{Binding Progress}" Fill="{StaticResource Green}" Track="{StaticResource Bar2}" />
+                        <TextBlock Grid.Column="2" Text="{Binding MinutesLeft}" Style="{StaticResource Small}" Foreground="{StaticResource Muted}"
+                                   TextWrapping="NoWrap" VerticalAlignment="Center" />
+                    </Grid>
+                    <TextBlock Text="{Binding Description}" Style="{StaticResource BodyMuted}" Margin="0,12,0,0"
+                               MaxHeight="88" TextTrimming="CharacterEllipsis"
+                               Visibility="{Binding Description, Converter={StaticResource VisibleIf}}" />
+                </StackPanel>
+
+                <StackPanel Visibility="{Binding Next, Converter={StaticResource VisibleIf}}">
+                    <TextBlock Text="{ui:Tr up_next, Upper=True}" Style="{StaticResource SectionLabel}" Margin="0,16,0,8" />
+                    <ItemsControl ItemsSource="{Binding Next}" Focusable="False">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type channels:UpcomingProgram}">
+                                <Grid Height="36" Background="{StaticResource Bar2}" Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="62" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Border Background="{StaticResource Line}">
+                                        <TextBlock Text="{Binding Time}" Style="{StaticResource Title}" FontSize="15"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    </Border>
+                                    <TextBlock Grid.Column="1" Text="{Binding Title}" FontSize="15" FontWeight="Medium"
+                                               TextTrimming="CharacterEllipsis" Margin="12,0" VerticalAlignment="Center" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</UserControl>

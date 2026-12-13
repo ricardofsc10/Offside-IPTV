@@ -1,0 +1,24 @@
+<Window x:Class="Offside.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:win32="clr-namespace:Offside.App.Win32"
+        Title="Offside IPTV"
+        Width="1440" Height="860" MinWidth="960" MinHeight="540"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource Ink}"
+        Foreground="{StaticResource Text}"
+        FontFamily="{StaticResource Barlow}"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        TextOptions.TextFormattingMode="Ideal">
+    <Grid x:Name="Root">
+        <!-- O vídeo. Uma janela nativa: fica sempre por cima do resto desta janela, por isso fora do player
+             tem tamanho zero. Fica sempre visível para a janela nativa existir antes de o mpv arrancar. -->
+        <win32:VideoHost x:Name="Video" Width="0" Height="0" HorizontalAlignment="Left" VerticalAlignment="Top" />
+        <ContentControl x:Name="ScreenHost" Focusable="False" IsTabStop="False" />
+        <Border x:Name="ToastBox" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,48"
+                Background="{StaticResource Bar2}" Padding="20,10" Visibility="Collapsed" IsHitTestVisible="False">
+            <TextBlock x:Name="ToastText" Style="{StaticResource Title}" />
+        </Border>
+    </Grid>
+</Window>

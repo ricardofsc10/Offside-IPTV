@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ترجمة أولى تحتاج إلى مراجعة من متحدث أصلي. -->
+<resources>
+    <string name="press_back_again">اضغط Esc مرة أخرى للخروج.</string>
+    <string name="vod_controls_hint">المسافة للإيقاف المؤقت · ← → للتخطي · ↓ أو النقر بالزر الأيمن: الصورة والصوت والترجمة · F ملء الشاشة</string>
+    <string name="live_controls_hint">↑ ↓ لتغيير القناة · العجلة أو + − لمستوى الصوت، M لكتم الصوت · Enter أو النقر: الخيارات · I معلومات · F ملء الشاشة · Esc رجوع</string>
+    <string name="search_channel_hint">اكتب اسم القناة.</string>
+    <string name="search_name_hint">اكتب الاسم.</string>
+    <string name="favorite_movies_none">لا توجد مفضلات بعد. انقر بالزر الأيمن على فيلم لإضافته.</string>
+    <string name="favorite_series_none">لا توجد مفضلات بعد. انقر بالزر الأيمن على مسلسل لإضافته.</string>
+    <string name="categories_move_hint">لتغيير الترتيب، انقر بالزر الأيمن على فئة في القنوات أو الأفلام أو المسلسلات واختر نقل.</string>
+    <string name="categories_move_active">استخدم ↑ و↓ أو عجلة الفأرة لنقلها، ثم Enter أو النقر لتثبيتها.</string>
+    <string name="category_move">نقل</string>
+    <string name="language_desc">يعاد تشغيل التطبيق باللغة المختارة.</string>
+    <string name="language_apply">إعادة التشغيل بـ %1$s</string>
+    <string name="frame_rate_desc">يغيّر تردد الشاشة ليتوافق مع القناة لحركة أكثر سلاسة</string>
+    <string name="frame_rate_seamless">إيقاف</string>
+    <string name="tunneling">فك الترميز بالعتاد</string>
+    <string name="tunneling_desc">يفك الترميز على بطاقة الرسومات (Direct3D 11). أوقفه فقط إذا ظهرت أعطال في الصورة.</string>
+    <string name="player_stats_desc">الدقة والتخزين المؤقت والإطارات المفقودة. يعرضها المفتاح I مرة أخرى</string>
+    <string name="diagnostics_send_desc">يفتح التقرير في البريد الإلكتروني أو على GitHub، أو يعرض رمز QR للهاتف</string>
+    <string name="diagnostics_instructions">افتح التقرير على GitHub لوصف ما حدث وإرساله (تحتاج إلى حساب GitHub)، أو امسح رمز QR بهاتفك. النص أدناه هو كل ما يُرسل.</string>
+    <string name="diagnostics_instructions_email">افتح التقرير في تطبيق البريد، أو امسح رمز QR بهاتفك: إنها رسالة إلى %1$s مكتوبة مسبقًا. صف ما حدث وأرسلها. النص أدناه هو كل ما يُرسل.</string>
+    <string name="diagnostics_open_email">فتح في البريد</string>
+    <string name="diagnostics_open_github">فتح على GitHub</string>
+    <string name="diagnostics_copy">نسخ النص</string>
+    <string name="copied">تم النسخ</string>
+    <string name="full_screen">ملء الشاشة</string>
+    <string name="volume_level">مستوى الصوت %1$d%%</string>
+    <string name="muted">صامت</string>
+    <string name="mpv_missing">مشغل الفيديو (libmpv-2.dll) غير موجود بجانب Offside.exe. نزّل ملف zip الكامل مرة أخرى من صفحة الإصدارات.</string>
+    <string name="gpu_line">بطاقة الرسومات: %1$s</string>
+    <string name="video_fit_desc">كيف تملأ الأفلام والمسلسلات الشاشة. يمكنك تغييره أيضًا في المشغّل</string>
+</resources>

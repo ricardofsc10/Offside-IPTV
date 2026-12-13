@@ -49,6 +49,13 @@ hasn't scanned it. That's expected for any app installed outside the store: choo
 anyway**. The source code is public and every release is built from it by
 [GitHub Actions](../../actions/workflows/release.yml).
 
+### Windows
+
+There is also a version for Windows 10 and 11 (64-bit), for watching on a PC with keyboard and
+mouse. Download `Offside-IPTV-windows-….zip` from the [releases whose name starts with
+"Windows"](../../releases), unzip it anywhere and run `Offside.exe`. Nothing is installed: your
+accounts and settings stay in your Windows user folder. See [windows/README.md](windows/README.md).
+
 ## Privacy
 
 - Account details stay on the device, encrypted with a key from the Android Keystore.

@@ -1,0 +1,13 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:settings="clr-namespace:Offside.App.Screens.Settings">
+    <DataTemplate DataType="{x:Type settings:SettingsScreen}">
+        <settings:SettingsView />
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type settings:ManageCategoriesScreen}">
+        <settings:ManageCategoriesView />
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type settings:DiagnosticScreen}">
+        <settings:DiagnosticView />
+    </DataTemplate>
+</ResourceDictionary>

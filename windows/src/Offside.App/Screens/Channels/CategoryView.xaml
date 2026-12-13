@@ -1,0 +1,27 @@
+<UserControl x:Class="Offside.App.Screens.Channels.CategoryView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="clr-namespace:Offside.App.Ui"
+             xmlns:channels="clr-namespace:Offside.App.Screens.Channels">
+    <Grid Margin="{StaticResource ScreenPadding}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <ui:Header x:Name="TopBar" Current="Channels" />
+        <TextBlock Grid.Row="1" Text="{Binding Title}" Style="{StaticResource Headline}" Margin="0,16,0,10" />
+        <TextBlock Grid.Row="2" Text="{ui:Tr category_no_channels}" Style="{StaticResource BodyMuted}"
+                   Visibility="{Binding IsEmpty, Converter={StaticResource VisibleIf}}" />
+        <Grid Grid.Row="3">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="58*" />
+                <ColumnDefinition x:Name="GapColumn" Width="12" />
+                <ColumnDefinition x:Name="PaneColumn" Width="42*" />
+            </Grid.ColumnDefinitions>
+            <ListBox x:Name="List" Style="{StaticResource PlainList}" ItemContainerStyle="{StaticResource ChannelListItem}" />
+            <channels:GuidePane x:Name="Pane" Grid.Column="2" DataContext="{Binding Guide}" VerticalAlignment="Stretch" />
+        </Grid>
+    </Grid>
+</UserControl>

@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Tudo o que não depende do Windows: servidor, base de dados, guia, regras do leitor,
+       diagnóstico e textos. Corre e testa-se em qualquer sistema. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Offside.Core</RootNamespace>
+    <IsTrimmable>true</IsTrimmable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite.Core" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Offside.Core.Tests" />
+  </ItemGroup>
+  <!-- Os textos são os mesmos da app Android: um só sítio para traduzir. Os de windows/strings
+       substituem os que só fazem sentido na TV (comando, botão Voltar). -->
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\..\app\src\main\res\values\strings.xml" LogicalName="strings.android.en.xml" />
+    <EmbeddedResource Include="..\..\..\app\src\main\res\values-pt\strings.xml" LogicalName="strings.android.pt.xml" />
+    <EmbeddedResource Include="..\..\..\app\src\main\res\values-ar\strings.xml" LogicalName="strings.android.ar.xml" />
+    <EmbeddedResource Include="..\..\strings\values\strings.xml" LogicalName="strings.windows.en.xml" />
+    <EmbeddedResource Include="..\..\strings\values-pt\strings.xml" LogicalName="strings.windows.pt.xml" />
+    <EmbeddedResource Include="..\..\strings\values-ar\strings.xml" LogicalName="strings.windows.ar.xml" />
+  </ItemGroup>
+</Project>

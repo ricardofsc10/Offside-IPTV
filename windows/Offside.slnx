@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Offside.Core/Offside.Core.csproj" />
+    <Project Path="src/Offside.App/Offside.App.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Offside.Core.Tests/Offside.Core.Tests.csproj" />
+  </Folder>
+</Solution>

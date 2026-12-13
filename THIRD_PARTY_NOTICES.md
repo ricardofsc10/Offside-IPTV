@@ -16,3 +16,18 @@ It includes the following components, each under its own licence.
 | [Barlow Semi Condensed](https://github.com/jpt/barlow) font by Jeremy Tribby | SIL Open Font License 1.1, full text in [docs/OFL-Barlow.txt](docs/OFL-Barlow.txt) |
 
 Test-only dependencies (JUnit, kXML2, MockWebServer, AndroidX Test) are not part of the app.
+
+## Windows version
+
+The Windows version (`windows/`) includes these components as well:
+
+| Component | Licence |
+| --- | --- |
+| [mpv](https://mpv.io) (`libmpv-2.dll`, from the [shinchiro builds](https://github.com/shinchiro/mpv-winbuild-cmake)), with the FFmpeg, libplacebo and other libraries built into it | GPL-2.0-or-later. The build configuration and the sources are published in the shinchiro repository. |
+| [.NET](https://github.com/dotnet/runtime) runtime and WPF | MIT |
+| [Microsoft.Data.Sqlite](https://github.com/dotnet/efcore) | MIT |
+| [SQLitePCLRaw](https://github.com/ericsink/SQLitePCL.raw) | Apache-2.0 |
+| [QRCoder](https://github.com/codebude/QRCoder) | MIT |
+| Barlow Semi Condensed, the same font files as the Android app | SIL Open Font License 1.1 |
+
+Test-only dependencies (xUnit, Microsoft.NET.Test.Sdk) are not part of the app.

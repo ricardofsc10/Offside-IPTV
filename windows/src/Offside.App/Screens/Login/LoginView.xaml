@@ -1,0 +1,105 @@
+<UserControl x:Class="Offside.App.Screens.Login.LoginView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="clr-namespace:Offside.App.Ui"
+             xmlns:login="clr-namespace:Offside.App.Screens.Login">
+    <Grid Margin="{StaticResource ScreenPadding}">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="400" />
+            <ColumnDefinition Width="72" />
+            <ColumnDefinition Width="480" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <StackPanel Margin="0,28,0,0">
+            <Border Background="{StaticResource Text}" Padding="16,4" HorizontalAlignment="Left">
+                <TextBlock Text="OFFSIDE" Style="{StaticResource Display}" Foreground="{StaticResource Ink}" />
+            </Border>
+            <TextBlock Text="{ui:Tr login_tagline}" Style="{StaticResource Headline}" TextWrapping="Wrap" Margin="0,14,0,0" />
+            <TextBlock Text="{Binding Title}" Style="{StaticResource HeadlineSmall}" Margin="0,14,0,0"
+                       Visibility="{Binding CanCancel, Converter={StaticResource VisibleIf}}" />
+            <TextBlock Text="{Binding Help}" Style="{StaticResource BodyMuted}" Margin="0,14,0,0" />
+        </StackPanel>
+
+        <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto" Focusable="False">
+            <StackPanel Margin="0,28,8,16">
+                <!-- Durante a validação e a primeira leitura dos canais, só o progresso. -->
+                <StackPanel Visibility="{Binding IsBusy, Converter={StaticResource VisibleIf}}">
+                    <TextBlock Text="{Binding Progress}" Style="{StaticResource HeadlineSmall}" TextWrapping="Wrap" />
+                    <TextBlock Text="{ui:Tr login_first_time}" Style="{StaticResource BodyMuted}" Margin="0,10,0,0" />
+                </StackPanel>
+
+                <StackPanel x:Name="Form" Visibility="{Binding IsBusy, Converter={StaticResource VisibleIf}, ConverterParameter=not}">
+                    <StackPanel Orientation="Horizontal">
+                        <RadioButton x:Name="XtreamMode" Style="{StaticResource BarButton}" Content="{ui:Tr login_mode_xtream}"
+                                     IsChecked="{Binding IsM3u, Converter={StaticResource Not}}" GroupName="mode" Margin="0,0,12,0" />
+                        <RadioButton Style="{StaticResource BarButton}" Content="{ui:Tr login_mode_m3u}"
+                                     IsChecked="{Binding IsM3u}" GroupName="mode" />
+                    </StackPanel>
+
+                    <TextBlock Text="{ui:Tr field_account_name}" Style="{StaticResource FieldLabel}" />
+                    <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" />
+
+                    <TextBlock Text="{Binding ServerLabel}" Style="{StaticResource FieldLabel}" />
+                    <Grid>
+                        <TextBox x:Name="ServerBox" Text="{Binding Server, UpdateSourceTrigger=PropertyChanged}" />
+                        <!-- Sem foco, um link M3U aparece sem a parte com a password. -->
+                        <Border x:Name="ServerMask" Background="{StaticResource Bar}" Margin="2" Padding="12,9" IsHitTestVisible="False">
+                            <TextBlock Text="{Binding Server, Converter={StaticResource MaskLink}}" FontSize="19" FontWeight="Medium"
+                                       TextTrimming="CharacterEllipsis" />
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers>
+                                        <MultiDataTrigger>
+                                            <MultiDataTrigger.Conditions>
+                                                <Condition Binding="{Binding IsM3u}" Value="True" />
+                                                <Condition Binding="{Binding IsKeyboardFocused, ElementName=ServerBox}" Value="False" />
+                                            </MultiDataTrigger.Conditions>
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </MultiDataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                        </Border>
+                    </Grid>
+
+                    <StackPanel Visibility="{Binding IsM3u, Converter={StaticResource VisibleIf}, ConverterParameter=not}">
+                        <TextBlock Text="{ui:Tr field_username}" Style="{StaticResource FieldLabel}" />
+                        <TextBox Text="{Binding Username, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBlock Text="{ui:Tr field_password}" Style="{StaticResource FieldLabel}" />
+                        <PasswordBox x:Name="PasswordField" PasswordChanged="OnPasswordChanged" />
+                    </StackPanel>
+
+                    <ui:BarItem Margin="0,16,0,0" Headline="{ui:Tr hide_new_categories}" Supporting="{ui:Tr hide_new_categories_desc}"
+                                Trailing="{Binding HideNewText}" Command="{Binding ToggleHideNew}" />
+
+                    <TextBlock Text="{Binding Error}" Style="{StaticResource Body}" Foreground="{StaticResource Red}" Margin="0,8,0,0"
+                               Visibility="{Binding Error, Converter={StaticResource VisibleIf}}" />
+                    <TextBlock Text="{Binding Testing}" Style="{StaticResource BodyMuted}" Margin="0,8,0,0"
+                               Visibility="{Binding Testing, Converter={StaticResource VisibleIf}}" />
+                    <ItemsControl ItemsSource="{Binding TestResult}" Margin="0,8,0,0" Focusable="False">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type login:TestLine}">
+                                <TextBlock x:Name="Line" Text="{Binding Text}" Style="{StaticResource Body}" Margin="0,0,0,2" />
+                                <DataTemplate.Triggers>
+                                    <DataTrigger Binding="{Binding Failed}" Value="True">
+                                        <Setter TargetName="Line" Property="Foreground" Value="{StaticResource Red}" />
+                                    </DataTrigger>
+                                </DataTemplate.Triggers>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
+                        <Button x:Name="SubmitButton" Style="{StaticResource PrimaryButton}" Content="{Binding SubmitText}"
+                                Command="{Binding Submit}" IsDefault="True" Margin="0,0,12,0" />
+                        <Button Content="{ui:Tr test_connection}" Command="{Binding Test}" Margin="0,0,12,0" />
+                        <Button Content="{ui:Tr cancel}" Command="{Binding Cancel}"
+                                Visibility="{Binding CanCancel, Converter={StaticResource VisibleIf}}" />
+                    </StackPanel>
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

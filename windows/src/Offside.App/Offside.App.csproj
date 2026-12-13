@@ -1,0 +1,57 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <SupportedOSPlatformVersion>10.0.17763.0</SupportedOSPlatformVersion>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>Offside.App</RootNamespace>
+    <AssemblyName>Offside</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\offside.ico</ApplicationIcon>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <PlatformTarget>x64</PlatformTarget>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- Compila o WPF também em Linux, para a CI e para quem não tem Windows. -->
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <!-- Arranque rápido e memória baixa. -->
+    <TieredPGO>true</TieredPGO>
+    <ServerGarbageCollector>false</ServerGarbageCollector>
+    <ConcurrentGarbageCollection>true</ConcurrentGarbageCollection>
+    <UseSystemResourceKeys>true</UseSystemResourceKeys>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <SelfContained>true</SelfContained>
+    <PublishReadyToRun>true</PublishReadyToRun>
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <DebugType>embedded</DebugType>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+  <!-- O WPF tira System.IO dos usings implícitos (por causa de System.Windows.Shapes.Path). -->
+  <ItemGroup>
+    <Using Include="System.IO" />
+    <Using Include="System.Net.Http" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="SQLitePCLRaw.bundle_e_sqlite3" />
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" />
+    <PackageReference Include="QRCoder" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Offside.Core\Offside.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- A mesma letra da app Android. -->
+    <Resource Include="..\..\..\app\src\main\res\font\barlow_semicondensed_medium.ttf" Link="Assets\Fonts\barlow_semicondensed_medium.ttf" />
+    <Resource Include="..\..\..\app\src\main\res\font\barlow_semicondensed_semibold.ttf" Link="Assets\Fonts\barlow_semicondensed_semibold.ttf" />
+    <Resource Include="..\..\..\app\src\main\res\font\barlow_semicondensed_bold.ttf" Link="Assets\Fonts\barlow_semicondensed_bold.ttf" />
+    <Resource Include="..\..\..\app\src\main\res\font\barlow_semicondensed_extrabold.ttf" Link="Assets\Fonts\barlow_semicondensed_extrabold.ttf" />
+    <Resource Include="Assets\offside.ico" />
+  </ItemGroup>
+  <!-- O libmpv-2.dll não está no Git: tools/get-mpv.ps1 descarrega-o para windows/mpv. -->
+  <ItemGroup Condition="Exists('..\..\mpv\libmpv-2.dll')">
+    <None Include="..\..\mpv\libmpv-2.dll" Link="libmpv-2.dll" CopyToOutputDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+  </ItemGroup>
+</Project>
