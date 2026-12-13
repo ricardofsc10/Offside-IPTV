@@ -65,8 +65,10 @@ public partial class MainWindow : Window
         MouseWheel += OnWheel;
         StateChanged += OnStateChanged;
         Closing += OnClosing;
+        GameDetector.Changed += OnGameModeChanged;
         SourceInitialized += (_, _) =>
         {
+            GameDetector.Start(Dispatcher);
             App.Services.Mpv = new MpvHost(Video, Dispatcher, () => _model.Settings);
         };
 
@@ -90,7 +92,7 @@ public partial class MainWindow : Window
             if (!_minimized) _overlay.ShowOver();
             // As teclas vão para a janela sobreposta, que as passa a esta.
             _overlay.Activate();
-            SetPriority(ProcessPriorityClass.AboveNormal);
+            SetPriority(PlayingPriority);
         }
         else
         {
@@ -116,7 +118,18 @@ public partial class MainWindow : Window
         Video.VerticalAlignment = shown ? VerticalAlignment.Stretch : VerticalAlignment.Top;
     }
 
-    /// <summary>Durante o vídeo, a app tem prioridade sobre o que corre por trás, para não perder imagens.</summary>
+    /// <summary>
+    /// Durante o vídeo, a app passa à frente do que corre por trás, para não perder imagens. Com um
+    /// jogo aberto fica ao lado dele: o processador é do jogo, e o vídeo precisa de muito pouco.
+    /// </summary>
+    private static ProcessPriorityClass PlayingPriority =>
+        GameDetector.Active ? ProcessPriorityClass.Normal : ProcessPriorityClass.AboveNormal;
+
+    private void OnGameModeChanged()
+    {
+        if (_model.Navigator.Current?.ShowsVideo == true) SetPriority(PlayingPriority);
+    }
+
     private static void SetPriority(ProcessPriorityClass priority)
     {
         try
@@ -228,6 +241,8 @@ public partial class MainWindow : Window
 
     private void OnClosing(object? sender, CancelEventArgs e)
     {
+        GameDetector.Stop();
+        GameDetector.Changed -= OnGameModeChanged;
         _model.Shutdown();
         // O mpv fecha antes da janela onde desenha (o wid).
         App.Services.Mpv?.Dispose();

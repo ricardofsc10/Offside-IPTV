@@ -31,6 +31,7 @@ public sealed class MpvHost : IDisposable
         _dispatcher = dispatcher;
         _settings = settings;
         (Gpu, GpuName) = GpuInfo.Detect();
+        GameDetector.Changed += ApplyGameMode;
     }
 
     public GpuVendor Gpu { get; }
@@ -58,6 +59,7 @@ public sealed class MpvHost : IDisposable
         player.Observe("track-list/count", MpvNative.FormatInt64);
         player.Observe("eof-reached", MpvNative.FormatFlag);
         Player = player;
+        ApplyGameMode();
         return player;
     }
 
@@ -73,6 +75,47 @@ public sealed class MpvHost : IDisposable
     {
         var id = uri[(uri.LastIndexOf('/') + 1)..];
         return _streams.TryRemove(id, out var open) ? open(cancel) : null;
+    }
+
+    /// <summary>
+    /// O desenho mais simples do mpv (o perfil "fast"), para quando um jogo ocupa a placa: menos
+    /// trabalho por imagem, e cada imagem espera menos atrás do jogo. A descodificação já corre na
+    /// parte da placa dedicada ao vídeo, que o jogo não usa.
+    /// </summary>
+    private static readonly string[] LightRendering =
+    [
+        "scale=bilinear", "dscale=bilinear", "cscale=bilinear", "dither=no", "correct-downscaling=no",
+        "linear-downscaling=no", "sigmoid-upscaling=no", "hdr-compute-peak=no", "deband=no",
+    ];
+
+    /// <summary>Os valores de antes do jogo, para voltar a eles quando o jogo fecha.</summary>
+    private Dictionary<string, string>? _beforeGame;
+
+    private void ApplyGameMode()
+    {
+        if (Player is not { IsAlive: true } player) return;
+        if (GameDetector.Active && _beforeGame == null)
+        {
+            var before = new Dictionary<string, string>();
+            foreach (var option in LightRendering)
+            {
+                var (name, value) = Split(option);
+                if (player.GetString(name) is { } current) before[name] = current;
+                player.Set(name, value);
+            }
+            _beforeGame = before;
+        }
+        else if (!GameDetector.Active && _beforeGame is { } previous)
+        {
+            foreach (var (name, value) in previous) player.Set(name, value);
+            _beforeGame = null;
+        }
+    }
+
+    private static (string Name, string Value) Split(string option)
+    {
+        var equals = option.IndexOf('=');
+        return (option[..equals], option[(equals + 1)..]);
     }
 
     /// <summary>A descodificação por hardware muda sem reiniciar o mpv.</summary>
@@ -130,6 +173,8 @@ public sealed class MpvHost : IDisposable
 
     public void Dispose()
     {
+        GameDetector.Changed -= ApplyGameMode;
+        _beforeGame = null;
         Player?.Dispose();
         Player = null;
     }

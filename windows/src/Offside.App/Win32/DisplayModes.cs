@@ -16,6 +16,9 @@ public static class DisplayModes
     /// <summary>Devolve verdadeiro se mudou de frequência.</summary>
     public static bool Apply(Window window, float frameRate)
     {
+        // Mudar o modo de um monitor faz o Windows reconfigurar todos, e um jogo em ecrã inteiro
+        // pode piscar, perder imagens ou sair do ecrã inteiro.
+        if (GameDetector.Active) return false;
         var device = DeviceOf(window);
         if (device == null) return false;
         var current = Native.NewDevMode();

@@ -82,3 +82,18 @@ URL. When a channel opens, the server sends what it has buffered as fast as it c
 that backlog, keeps only the last few seconds and gives those to mpv, so the picture starts near
 the live point. While you watch, if the buffer gets low, playback slows down by 4% until it
 recovers, instead of stopping. If it stops anyway, the app reconnects to the live point.
+
+## Watching while you play a game
+
+The app notices when another program, such as a game, fills a screen, and switches to a lighter
+mode until that window closes:
+
+- mpv uses its simplest scaling (its "fast" profile), so each frame needs less work from the
+  graphics card and waits less behind the game. Video decoding already runs on the part of the card
+  that is dedicated to video, which games don't use.
+- The monitor's refresh rate isn't changed, because changing it makes Windows reconfigure every
+  monitor and can make a full-screen game flicker or leave full screen.
+- The app's process priority stays at Normal instead of Above normal, so the game keeps the CPU.
+
+Clicking the app to change channel doesn't end the lighter mode. It ends when the game's window
+closes or no longer fills its screen.
