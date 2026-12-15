@@ -60,7 +60,10 @@ public partial class VodBrowseView : UserControl
         if (ReferenceEquals(screen, _screen)) return;
         if (_screen != null) _screen.PropertyChanged -= OnScreenChanged;
         _screen = screen;
-        if (_screen != null) _screen.PropertyChanged += OnScreenChanged;
+        if (_screen == null) return;
+        _screen.PropertyChanged += OnScreenChanged;
+        // A grelha já foi medida antes de a vista ficar ligada ao ecrã, e esse SizeChanged perdeu-se.
+        MeasureGrid();
     }
 
     /// <summary>Ao voltar do detalhe, a capa aberta. Na primeira visita, a prateleira escolhida.</summary>
@@ -245,7 +248,9 @@ public partial class VodBrowseView : UserControl
 
     // ---- Grelha ----
 
-    private void OnGridSize(object sender, SizeChangedEventArgs e)
+    private void OnGridSize(object sender, SizeChangedEventArgs e) => MeasureGrid();
+
+    private void MeasureGrid()
     {
         if (_screen is not { } screen) return;
         var width = GridList.ActualWidth - ScrollBarWidth;
