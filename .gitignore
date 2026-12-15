@@ -34,3 +34,11 @@ real-data/
 .DS_Store
 Thumbs.db
 
+
+# Versão Windows (.NET)
+windows/**/bin/
+windows/**/obj/
+windows/mpv/
+windows/artifacts/
+*.user
+.vs/

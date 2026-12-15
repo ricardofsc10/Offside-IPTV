@@ -1,0 +1,15 @@
+<Project>
+  <PropertyGroup>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <Version>0.1.0</Version>
+    <Authors>Ricardo</Authors>
+    <Product>Offside IPTV</Product>
+    <Copyright>GPL-3.0</Copyright>
+      <!-- Os símbolos ficam dentro das DLL: o zip só leva o Offside.exe e o libmpv. -->
+    <DebugType>embedded</DebugType>
+  </PropertyGroup>
+</Project>

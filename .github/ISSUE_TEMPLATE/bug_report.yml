@@ -1,5 +1,5 @@
 name: Bug report
-description: Something doesn't work as expected
+description: Something doesn't work as it should
 body:
   - type: markdown
     attributes:
@@ -20,22 +20,23 @@ body:
     id: device
     attributes:
       label: Device
-      placeholder: Nvidia Shield TV Pro, Fire TV Stick 4K Max, ...
+      description: The TV box, stick or PC you use.
+      placeholder: Nvidia Shield TV Pro, Fire TV Stick 4K Max, Windows 11 PC, ...
     validations:
       required: true
   - type: input
     id: version
     attributes:
       label: App version
-      description: Shown in Settings, or the version you downloaded from Releases.
+      description: Shown at the bottom of Settings, or the version you downloaded from Releases.
   - type: dropdown
     id: area
     attributes:
-      label: Where
+      label: Where in the app?
       options:
         - Live channels
         - Movies
         - Series
-        - Programme guide
-        - Accounts or sign in
+        - Guide (EPG)
+        - Accounts or sign-in
         - Other

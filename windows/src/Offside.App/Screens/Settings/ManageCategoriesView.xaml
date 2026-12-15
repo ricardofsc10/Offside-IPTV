@@ -1,0 +1,69 @@
+<UserControl x:Class="Offside.App.Screens.Settings.ManageCategoriesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="clr-namespace:Offside.App.Ui"
+             xmlns:settings="clr-namespace:Offside.App.Screens.Settings">
+    <UserControl.Resources>
+        <Style x:Key="BareItem" TargetType="ListBoxItem" BasedOn="{StaticResource PlainItem}">
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Margin" Value="0" />
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Margin="{StaticResource ScreenPadding}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <ui:Header Current="Settings" />
+
+        <StackPanel Grid.Row="1" Margin="0,12,10,0">
+            <TextBlock Text="{ui:Tr manage_categories}" Style="{StaticResource Headline}" Margin="0,16,0,10" />
+            <StackPanel x:Name="Tabs" Orientation="Horizontal" Margin="0,0,0,12">
+                <RadioButton x:Name="ChannelsTab" Style="{StaticResource BarButton}" GroupName="tab" Content="{ui:Tr tab_channels}"
+                             IsChecked="{Binding IsChannels}" Margin="0,0,12,0" />
+                <RadioButton x:Name="MoviesTab" Style="{StaticResource BarButton}" GroupName="tab" Content="{ui:Tr tab_movies}"
+                             IsChecked="{Binding IsMovies}" Margin="0,0,12,0" />
+                <RadioButton x:Name="SeriesTab" Style="{StaticResource BarButton}" GroupName="tab" Content="{ui:Tr tab_series}"
+                             IsChecked="{Binding IsSeries}" />
+            </StackPanel>
+            <ui:BarItem Headline="{ui:Tr hide_new_categories}" Supporting="{ui:Tr hide_new_categories_desc}" Trailing="{Binding HideNewText}"
+                        Command="{Binding ToggleHideNew}" Margin="0,0,0,8" />
+
+            <StackPanel Visibility="{Binding HasLines, Converter={StaticResource VisibleIf}}">
+                <!-- Para deixar só algumas: "Esconder todas", pesquisar o nome e "Mostrar estas". -->
+                <TextBlock Text="{ui:Tr search_categories}" Style="{StaticResource FieldLabel}" Margin="2,0,0,6" />
+                <TextBox x:Name="SearchBox" Text="{Binding Query, UpdateSourceTrigger=PropertyChanged}" Width="520" HorizontalAlignment="Left"
+                         Margin="0,0,0,8" PreviewKeyDown="OnSearchKey" />
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                    <StackPanel Orientation="Horizontal" Visibility="{Binding IsFiltering, Converter={StaticResource VisibleIf}, ConverterParameter=not}">
+                        <Button Content="{ui:Tr hide_all}" Command="{Binding HideAll}" Margin="0,0,12,0" />
+                        <Button Content="{ui:Tr show_all}" Command="{Binding ShowAll}" Margin="0,0,12,0" />
+                        <Button Content="{ui:Tr sort_a_z}" Command="{Binding SortAlphabetically}" Margin="0,0,12,0" />
+                        <Button Content="{ui:Tr sort_provider}" Command="{Binding ResetOrder}" Margin="0,0,12,0" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Visibility="{Binding IsFiltering, Converter={StaticResource VisibleIf}}">
+                        <Button Content="{ui:Tr hide_matching}" Command="{Binding HideMatching}" Margin="0,0,12,0" />
+                        <Button Content="{ui:Tr show_matching}" Command="{Binding ShowMatching}" Margin="0,0,12,0" />
+                    </StackPanel>
+                    <TextBlock Text="{Binding VisibleCountText}" Style="{StaticResource Title}" VerticalAlignment="Center" Margin="8,0,0,0" />
+                </StackPanel>
+                <TextBlock Text="{ui:Tr categories_move_hint}" Style="{StaticResource Small}" Foreground="{StaticResource Muted}" Margin="0,0,0,8" />
+            </StackPanel>
+            <TextBlock Text="{ui:Tr categories_none}" Style="{StaticResource Body}"
+                       Visibility="{Binding IsEmpty, Converter={StaticResource VisibleIf}}" />
+        </StackPanel>
+
+        <ListBox x:Name="Lines" Grid.Row="2" Style="{StaticResource PlainList}" ItemsSource="{Binding Listed}" Focusable="False"
+                 ItemContainerStyle="{StaticResource BareItem}" PreviewKeyDown="OnLineKey" KeyboardNavigation.TabNavigation="Once">
+            <ListBox.ItemTemplate>
+                <DataTemplate DataType="{x:Type settings:CategoryLine}">
+                    <ui:BarItem Headline="{Binding Name}" Supporting="{Binding Supporting}" Trailing="{Binding Trailing}"
+                                Command="{Binding DataContext.Toggle, RelativeSource={RelativeSource AncestorType=ListBox}}"
+                                CommandParameter="{Binding}" Margin="0,0,10,4" GotKeyboardFocus="OnLineFocused" />
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+    </Grid>
+</UserControl>

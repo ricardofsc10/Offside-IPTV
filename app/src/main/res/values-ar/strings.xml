@@ -137,7 +137,7 @@
     <string name="show_all">إظهار الكل</string>
     <string name="categories_visible_count">%1$d من %2$d ظاهرة</string>
     <string name="remove_account_warning">تؤدي الإزالة إلى حذف هذا الحساب ومفضلاته وتقدّم المشاهدة والفئات المخفية ودليل البرامج من هذا الجهاز.</string>
-    <string name="account_in_use_suffix"> · الحساب المستخدم</string>
+    <string name="account_in_use_suffix">\u0020· الحساب المستخدم</string>
     <string name="remove">إزالة</string>
     <string name="account_use">استخدام هذا الحساب</string>
     <string name="edit">تعديل</string>

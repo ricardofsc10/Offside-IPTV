@@ -1,0 +1,141 @@
+<UserControl x:Class="Offside.App.Screens.Settings.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="clr-namespace:Offside.App.Ui"
+             xmlns:settings="clr-namespace:Offside.App.Screens.Settings">
+    <UserControl.Resources>
+        <!-- As setas da língua, para quem usa o rato. Não ficam com o foco: as setas do teclado fazem o mesmo. -->
+        <Style x:Key="ArrowButton" TargetType="Button">
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FontFamily" Value="{StaticResource Barlow}" />
+            <Setter Property="FontSize" Value="22" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Box" Background="Transparent" Padding="10,0" CornerRadius="2">
+                            <ContentPresenter VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Box" Property="Background" Value="{StaticResource InkSoft}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="SettingsLabel" TargetType="TextBlock" BasedOn="{StaticResource SectionLabel}">
+            <Setter Property="Margin" Value="16,14,0,8" />
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Margin="{StaticResource ScreenPadding}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <ui:Header Current="Settings" />
+
+        <!-- As ações de uma conta, no lugar da lista. -->
+        <StackPanel x:Name="AccountPanel" Grid.Row="1" Margin="0,16,0,0" Visibility="{Binding IsManaging, Converter={StaticResource VisibleIf}}">
+            <TextBlock Text="{Binding Managing.Name}" Style="{StaticResource HeadlineSmall}" />
+            <TextBlock Text="{Binding ManagingText}" Style="{StaticResource Body}" Margin="0,16,0,16" MaxWidth="900" HorizontalAlignment="Left" />
+            <StackPanel Orientation="Horizontal" Visibility="{Binding ConfirmingRemove, Converter={StaticResource VisibleIf}}">
+                <Button x:Name="CancelRemoveButton" Content="{ui:Tr cancel}" Command="{Binding CancelRemove}" Margin="0,0,12,0" />
+                <Button Content="{ui:Tr remove}" Command="{Binding ConfirmRemove}" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Visibility="{Binding ConfirmingRemove, Converter={StaticResource VisibleIf}, ConverterParameter=not}">
+                <Button x:Name="UseButton" Content="{ui:Tr account_use}" Command="{Binding UseAccount}" Margin="0,0,12,0"
+                        Visibility="{Binding CanUseAccount, Converter={StaticResource VisibleIf}}" />
+                <Button x:Name="EditButton" Content="{ui:Tr edit}" Command="{Binding EditAccount}" Margin="0,0,12,0" />
+                <Button Content="{ui:Tr remove}" Command="{Binding AskRemove}" Margin="0,0,12,0" />
+                <Button Content="{ui:Tr back}" Command="{Binding CloseAccount}" />
+            </StackPanel>
+        </StackPanel>
+
+        <!-- O cabeçalho fica fixo e só a lista desliza, para o relógio nunca sair do ecrã. -->
+        <ScrollViewer x:Name="ListScroll" Grid.Row="1" Margin="0,12,0,0" VerticalScrollBarVisibility="Auto" Focusable="False"
+                      Visibility="{Binding IsManaging, Converter={StaticResource VisibleIf}, ConverterParameter=not}">
+            <StackPanel x:Name="SettingsList" Margin="0,0,10,8">
+                <ui:BarItem Tag="manage" Headline="{ui:Tr manage_categories}" Command="{Binding ManageCategories}" />
+                <ui:BarItem Tag="sync" Headline="{ui:Tr sync_now}" Supporting="{Binding SyncText}" Command="{Binding SyncNow}" />
+
+                <TextBlock Text="{ui:Tr accounts}" Style="{StaticResource SettingsLabel}" />
+                <ItemsControl ItemsSource="{Binding Accounts}" Focusable="False" IsTabStop="False">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="{x:Type settings:AccountEntry}">
+                            <ui:BarItem Tag="{Binding FocusKey}" Headline="{Binding Name}" Supporting="{Binding Supporting}"
+                                        IsSelected="{Binding IsActive, Mode=OneWay}"
+                                        Command="{Binding DataContext.OpenAccount, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                        CommandParameter="{Binding}" />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <ui:BarItem Tag="add" Headline="{ui:Tr account_add}" Command="{Binding AddAccount}" />
+
+                <!-- A língua: as setas escolhem e Enter (ou um clique na linha) reinicia a app nela. -->
+                <Grid>
+                    <ui:BarItem x:Name="LanguageItem" Tag="language" Headline="{ui:Tr language}" Supporting="{Binding LanguageSupporting}"
+                                Command="{Binding ApplyLanguage}" PreviewKeyDown="OnLanguageKey" LostKeyboardFocus="OnLanguageLostFocus" />
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,12,4">
+                        <Button Style="{StaticResource ArrowButton}" Content="‹" Click="OnLanguagePrevious"
+                                Foreground="{Binding Foreground, ElementName=LanguageItem}" />
+                        <TextBlock Text="{Binding LanguageName}" FontFamily="{StaticResource Barlow}" FontSize="18" FontWeight="Bold"
+                                   VerticalAlignment="Center" Margin="4,0" IsHitTestVisible="False"
+                                   Foreground="{Binding Foreground, ElementName=LanguageItem}" />
+                        <Button Style="{StaticResource ArrowButton}" Content="›" Click="OnLanguageNext"
+                                Foreground="{Binding Foreground, ElementName=LanguageItem}" />
+                    </StackPanel>
+                </Grid>
+
+                <TextBlock Text="{ui:Tr player}" Style="{StaticResource SettingsLabel}" />
+                <ui:BarItem Headline="{ui:Tr latency}" Supporting="{ui:Tr latency_desc}" Trailing="{Binding LatencyValue}"
+                            Command="{Binding CycleLatency}" />
+                <ui:BarItem Headline="{ui:Tr frame_rate}" Supporting="{ui:Tr frame_rate_desc}" Trailing="{Binding FrameRateValue}"
+                            Command="{Binding CycleFrameRate}" />
+                <ui:BarItem Headline="{ui:Tr format}" Supporting="{ui:Tr format_desc}" Trailing="{Binding FormatValue}"
+                            Command="{Binding CycleFormat}" />
+                <ui:BarItem Headline="{ui:Tr tunneling}" Supporting="{ui:Tr tunneling_desc}" Trailing="{Binding HardwareDecodingValue}"
+                            Command="{Binding ToggleHardwareDecoding}" />
+                <ui:BarItem Headline="{ui:Tr player_stats}" Supporting="{ui:Tr player_stats_desc}" Trailing="{Binding StatsValue}"
+                            Command="{Binding CycleStats}" />
+                <ui:BarItem Headline="{ui:Tr panel_picture}" Supporting="{ui:Tr video_fit_desc}" Trailing="{Binding VideoFitValue}"
+                            Command="{Binding CycleVideoFit}" />
+                <ui:BarItem Headline="{ui:Tr diagnostics_keep}" Supporting="{ui:Tr diagnostics_keep_desc}" Trailing="{Binding DiagnosticsValue}"
+                            Command="{Binding ToggleDiagnostics}" />
+                <ui:BarItem Tag="report" Headline="{ui:Tr diagnostics_send}" Supporting="{ui:Tr diagnostics_send_desc}"
+                            Command="{Binding SendReport}" Visibility="{Binding DiagnosticsOn, Converter={StaticResource VisibleIf}}" />
+
+                <StackPanel Margin="16,8,16,8">
+                    <TextBlock Text="{ui:Tr epg_field}" Style="{StaticResource FieldLabel}" Margin="2,0,0,6" />
+                    <Grid>
+                        <TextBox x:Name="EpgBox" Text="{Binding EpgUrl, UpdateSourceTrigger=PropertyChanged}" />
+                        <!-- Sem foco, o endereço aparece sem a parte com a password. -->
+                        <Border Background="{StaticResource Bar}" Margin="2" Padding="12,9" IsHitTestVisible="False">
+                            <TextBlock Text="{Binding EpgUrl, Converter={StaticResource MaskLink}}" FontSize="19" FontWeight="Medium"
+                                       FontFamily="{StaticResource Barlow}" Foreground="{StaticResource Text}" TextTrimming="CharacterEllipsis" />
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Setter Property="Visibility" Value="Visible" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsKeyboardFocused, ElementName=EpgBox}" Value="True">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                        </Border>
+                    </Grid>
+                    <TextBlock Text="{Binding EpgText}" Style="{StaticResource Small}" Margin="2,6,0,0" />
+                </StackPanel>
+
+                <TextBlock Text="{Binding AccountLine}" Style="{StaticResource Body}" Margin="16,12,0,0" />
+                <TextBlock Text="{Binding VersionText}" Style="{StaticResource Small}" Margin="16,4,0,0" />
+                <TextBlock Text="{Binding GpuText}" Style="{StaticResource Small}" Foreground="{StaticResource Muted}" Margin="16,2,0,0"
+                           Visibility="{Binding GpuText, Converter={StaticResource VisibleIf}}" />
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

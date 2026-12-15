@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="press_back_again">Prime Esc outra vez para sair.</string>
+    <string name="vod_controls_hint">Espaço pausa · ← → saltam · ↓ ou botão direito: imagem, áudio e legendas · F ecrã inteiro</string>
+    <string name="live_controls_hint">↑ ↓ mudam de canal · Roda ou + − volume, M sem som · Enter ou clique: opções · I info · F ecrã inteiro · Esc voltar</string>
+    <string name="search_channel_hint">Escreve o nome do canal.</string>
+    <string name="search_name_hint">Escreve o nome.</string>
+    <string name="favorite_movies_none">Ainda não há favoritos. Clica com o botão direito num filme para o adicionar.</string>
+    <string name="favorite_series_none">Ainda não há favoritos. Clica com o botão direito numa série para a adicionar.</string>
+    <string name="categories_move_hint">Para mudar a ordem, clica com o botão direito numa categoria em Canais, Filmes ou Séries e escolhe Mover.</string>
+    <string name="categories_move_active">Usa ↑ e ↓ ou a roda do rato para a mover, e Enter ou um clique para a deixar no sítio.</string>
+    <string name="category_move">Mover</string>
+    <string name="language_desc">Escolhe com as setas. A app reinicia no idioma escolhido.</string>
+    <string name="language_apply">Prime Enter ou clica para reiniciar em %1$s.</string>
+    <string name="frame_rate_desc">Muda o monitor para a frequência do canal, para um movimento mais fluido. Desliga esta opção se o ecrã ficar preto ao abrir um canal.</string>
+    <string name="frame_rate_seamless">Desligada</string>
+    <string name="tunneling">Descodificação por hardware</string>
+    <string name="tunneling_desc">Descodifica na placa gráfica (Direct3D 11). Desliga só se a imagem tiver falhas.</string>
+    <string name="player_stats_desc">Mostra no ecrã a resolução, o buffer e as imagens perdidas. Prime I para as voltar a ver.</string>
+    <string name="diagnostics_send_desc">Abre o relatório na app de email ou no GitHub, ou mostra um código QR para o telemóvel.</string>
+    <string name="diagnostics_instructions">Abre o relatório no GitHub para descreveres o que aconteceu e o enviares (precisas de uma conta no GitHub), ou lê o código QR com o telemóvel. O texto abaixo é tudo o que é enviado.</string>
+    <string name="diagnostics_instructions_email">Abre o relatório na tua app de email, ou lê o código QR com o telemóvel: é um email para %1$s já escrito. Descreve o que aconteceu e envia-o. O texto abaixo é tudo o que é enviado.</string>
+    <string name="diagnostics_open_email">Abrir no email</string>
+    <string name="diagnostics_open_github">Abrir no GitHub</string>
+    <string name="diagnostics_copy">Copiar texto</string>
+    <string name="copied">Copiado</string>
+    <string name="full_screen">Ecrã inteiro</string>
+    <string name="volume_level">Volume %1$d%%</string>
+    <string name="muted">Sem som</string>
+    <string name="mpv_missing">Falta o leitor de vídeo (libmpv-2.dll) ao lado do Offside.exe. Transfere outra vez o zip completo da página Releases.</string>
+    <string name="gpu_line">Placa gráfica: %1$s</string>
+    <string name="video_fit_desc">Como os filmes e as séries ocupam o ecrã. Também podes mudar isto no leitor.</string>
+    <string name="account_actions">Clica para usar, editar ou remover</string>
+</resources>

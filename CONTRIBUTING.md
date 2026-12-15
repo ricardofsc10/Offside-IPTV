@@ -28,6 +28,11 @@ To add a language:
 The language appears in **Settings → Language** by itself, under its own name. No code changes
 are needed. Right-to-left languages such as Arabic or Hebrew get a mirrored layout automatically.
 
+The Windows version (`windows/`) uses the same files. For it to show a new language, add two lines
+to `windows/src/Offside.Core/Offside.Core.csproj`, next to the ones for `pt` and `ar`. The second
+one points to `windows/strings/values-xx/strings.xml`, a copy of `windows/strings/values/strings.xml`
+translated the same way: it only has the texts that change on a PC, like the keys.
+
 Open a pull request with the new file. If you don't use Git, email the translated file to
 [offsideiptv@gmail.com](mailto:offsideiptv@gmail.com).
 

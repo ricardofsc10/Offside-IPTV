@@ -1,0 +1,24 @@
+<UserControl x:Class="Offside.App.Ui.Header"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="clr-namespace:Offside.App.Ui"
+             Height="44">
+    <!-- A barra do topo de todos os ecrãs: o bloco OFFSIDE, as secções com a atual marcada e o relógio. -->
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <Border Background="{StaticResource Text}" Padding="16,0" Margin="0,0,6,0">
+            <TextBlock Text="OFFSIDE" Style="{StaticResource HeadlineSmall}" Foreground="{StaticResource Ink}" VerticalAlignment="Center" />
+        </Border>
+        <StackPanel x:Name="Sections" Grid.Column="1" Orientation="Horizontal" />
+        <ContentPresenter Grid.Column="2" Content="{Binding Trailing, RelativeSource={RelativeSource AncestorType=ui:Header}}"
+                          VerticalAlignment="Center" Margin="0,0,6,0" />
+        <Border Grid.Column="3" Background="{StaticResource Bar2}" Padding="16,0">
+            <TextBlock x:Name="Clock" Style="{StaticResource Title}" VerticalAlignment="Center" />
+        </Border>
+    </Grid>
+</UserControl>

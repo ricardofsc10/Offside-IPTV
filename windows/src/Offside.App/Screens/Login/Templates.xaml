@@ -1,0 +1,7 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:login="clr-namespace:Offside.App.Screens.Login">
+    <DataTemplate DataType="{x:Type login:LoginScreen}">
+        <login:LoginView />
+    </DataTemplate>
+</ResourceDictionary>

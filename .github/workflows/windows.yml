@@ -1,0 +1,73 @@
+name: Windows
+
+# The Windows version (windows/). A tag windows-v* publishes the portable zip in a GitHub release.
+on:
+  push:
+    branches: ["**"]
+    paths: ["windows/**", "app/src/main/res/values*/strings.xml", "app/src/main/res/font/**", ".github/workflows/windows.yml"]
+    tags: ["windows-v*"]
+  pull_request:
+    paths: ["windows/**", "app/src/main/res/values*/strings.xml", "app/src/main/res/font/**", ".github/workflows/windows.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Tests
+        run: dotnet test windows/tests/Offside.Core.Tests -c Release
+      - name: Get libmpv
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: ./windows/tools/get-mpv.ps1
+      - name: Publish
+        run: |
+          $version = if ($env:GITHUB_REF_NAME -like 'windows-v*') { $env:GITHUB_REF_NAME.Substring(9) } else { '0.0.0-dev' }
+          dotnet publish windows/src/Offside.App -c Release -o windows/artifacts/Offside "-p:Version=$version"
+          Copy-Item windows/README.md windows/artifacts/Offside/README.md
+          Copy-Item THIRD_PARTY_NOTICES.md windows/artifacts/Offside/ -ErrorAction SilentlyContinue
+          Copy-Item LICENSE windows/artifacts/Offside/ -ErrorAction SilentlyContinue
+          Compress-Archive -Path windows/artifacts/Offside/* -DestinationPath "windows/artifacts/Offside-IPTV-windows-$version.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: offside-windows
+          path: windows/artifacts/*.zip
+          retention-days: 14
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/windows-v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: docs/releases
+      - uses: actions/download-artifact@v4
+        with:
+          name: offside-windows
+      # --latest=false: releases/latest has to stay the Android APK, which the TV's Downloader code fetches.
+      - name: GitHub release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # Hand-written notes for this version when they exist, a short default otherwise.
+          notes="docs/releases/${GITHUB_REF_NAME}.md"
+          if [ -f "$notes" ]; then set -- --notes-file "$notes"; else set -- --notes "Portable version for Windows 10 and 11 (64-bit). Unzip it and run Offside.exe."; fi
+          gh release create "$GITHUB_REF_NAME" --latest=false --repo "$GITHUB_REPOSITORY" --title "Windows ${GITHUB_REF_NAME#windows-v}" "$@" *.zip

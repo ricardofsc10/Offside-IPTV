@@ -126,7 +126,11 @@ def xmltv_time(seconds):
 
 
 def epg_xml(count):
-    """Guia de 3 horas antes a 12 horas depois da hora atual. Alguns canais ficam de fora."""
+    """Guia de 2 horas antes a 12 horas depois da hora atual. Alguns canais ficam de fora.
+
+    Começa 2 horas antes para que, a qualquer hora, os canais de desporto estejam a meio de um jogo:
+    as capturas de ecrã mostram sempre a fila "Em direto" cheia.
+    """
     now = int(time.time()) // 1800 * 1800
     parts = ['<?xml version="1.0" encoding="UTF-8"?>', "<tv>"]
     listed = [i for i in range(1, count + 1) if i % 7]
@@ -134,7 +138,7 @@ def epg_xml(count):
         parts.append(f'<channel id="show{i}.pt"><display-name>{xml_escape(show_channel_name(i))}</display-name></channel>')
     for i in listed:
         category = show_category(i)
-        start = now - 3 * 3600 - (i % 4) * 900
+        start = now - 2 * 3600 - (i % 4) * 900
         k = 0
         while start < now + 12 * 3600:
             seed = i * 31 + k * 7
