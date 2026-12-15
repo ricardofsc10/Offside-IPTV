@@ -56,6 +56,9 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: docs/releases
       - uses: actions/download-artifact@v4
         with:
           name: offside-windows
@@ -63,4 +66,8 @@ jobs:
       - name: GitHub release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh release create "$GITHUB_REF_NAME" --latest=false --repo "$GITHUB_REPOSITORY" --title "Windows ${GITHUB_REF_NAME#windows-v}" --notes "Portable version for Windows 10 and 11 (64-bit). Unzip and run Offside.exe." *.zip
+        run: |
+          # Hand-written notes for this version when they exist, a short default otherwise.
+          notes="docs/releases/${GITHUB_REF_NAME}.md"
+          if [ -f "$notes" ]; then set -- --notes-file "$notes"; else set -- --notes "Portable version for Windows 10 and 11 (64-bit). Unzip it and run Offside.exe."; fi
+          gh release create "$GITHUB_REF_NAME" --latest=false --repo "$GITHUB_REPOSITORY" --title "Windows ${GITHUB_REF_NAME#windows-v}" "$@" *.zip

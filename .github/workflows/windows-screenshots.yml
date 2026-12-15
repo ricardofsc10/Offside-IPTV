@@ -1,0 +1,48 @@
+name: Windows screenshots
+
+# Takes the README screenshots of the Windows version with synthetic data (tools/fake_xtream.py).
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  screenshots:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Get libmpv
+        shell: pwsh
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: ./windows/tools/get-mpv.ps1
+      - name: Publish
+        shell: pwsh
+        run: dotnet publish windows/src/Offside.App -c Release -o windows/artifacts/Offside
+      - name: Screen at 1920x1080
+        shell: powershell
+        run: Set-DisplayResolution -Width 1920 -Height 1080 -Force
+      - name: Synthetic live video
+        shell: pwsh
+        run: |
+          choco install ffmpeg -y --no-progress | Out-Null
+          # A pitch drawn by ffmpeg: white lines on striped grass.
+          $line = 'between(hypot(X-960,Y-540),140,147)+between(X,956,963)*between(Y,80,1000)+(between(X,100,107)+between(X,1813,1820)+between(X,380,387)+between(X,1533,1540))*between(Y,80,1000)*(between(X,100,107)+between(X,1813,1820)+between(Y,300,780))+(between(Y,80,87)+between(Y,993,1000))*between(X,100,1820)+(between(Y,300,307)+between(Y,773,780))*(between(X,100,387)+between(X,1533,1820))'
+          ffmpeg -loglevel error -f lavfi -i "color=c=0x2e7d32:s=1920x1080,format=yuv444p,geq=lum='if(gt($line,0),225,lum(X,Y)+if(lt(mod(X,192),96),9,-7))':cb='if(gt($line,0),128,cb(X,Y))':cr='if(gt($line,0),128,cr(X,Y))'" -frames:v 1 windows/artifacts/pitch.png
+          ffmpeg -loglevel error -loop 1 -framerate 50 -i windows/artifacts/pitch.png -f lavfi -i anullsrc=r=48000:cl=stereo -t 20 -c:v libx264 -preset veryfast -pix_fmt yuv420p -g 50 -c:a aac -f mpegts windows/artifacts/live.ts
+      - name: Screenshots
+        shell: powershell
+        run: ./windows/tools/screenshots.ps1 -App windows/artifacts/Offside/Offside.exe -Out windows/artifacts/screenshots -LiveFile windows/artifacts/live.ts
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-screenshots
+          path: |
+            windows/artifacts/screenshots/*.png
+            windows/artifacts/pitch.png
+          retention-days: 7
