@@ -31,4 +31,5 @@
     <string name="mpv_missing">مشغل الفيديو (libmpv-2.dll) غير موجود بجانب Offside.exe. نزّل ملف zip الكامل مرة أخرى من صفحة الإصدارات.</string>
     <string name="gpu_line">بطاقة الرسومات: %1$s</string>
     <string name="video_fit_desc">كيف تملأ الأفلام والمسلسلات الشاشة. يمكنك تغييره أيضًا في المشغّل</string>
+    <string name="account_actions">انقر للاستخدام أو التعديل أو الإزالة</string>
 </resources>

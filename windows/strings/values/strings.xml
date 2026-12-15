@@ -12,16 +12,16 @@
     <string name="categories_move_hint">To change the order, right-click a category in Channels, Movies or Series and choose Move.</string>
     <string name="categories_move_active">Use ↑ and ↓ or the mouse wheel to move it, then Enter or click to place it.</string>
     <string name="category_move">Move</string>
-    <string name="language_desc">The app restarts in the chosen language.</string>
-    <string name="language_apply">Restart in %1$s</string>
-    <string name="frame_rate_desc">Switches the monitor to a refresh rate that matches the channel, for smoother motion</string>
+    <string name="language_desc">Choose with the arrows. The app restarts in the new language.</string>
+    <string name="language_apply">Press Enter or click to restart in %1$s.</string>
+    <string name="frame_rate_desc">Switches the monitor to the channel\'s frame rate for smoother motion. Turn it off if the screen goes black when a channel opens.</string>
     <string name="frame_rate_seamless">Off</string>
     <string name="tunneling">Hardware decoding</string>
     <string name="tunneling_desc">Decodes on the graphics card (Direct3D 11). Turn it off only if the picture shows glitches.</string>
-    <string name="player_stats_desc">Resolution, buffer and dropped frames. The I key shows them again</string>
-    <string name="diagnostics_send_desc">Opens the report in your email or on GitHub, or shows a QR code for your phone</string>
+    <string name="player_stats_desc">Shows resolution, buffer and dropped frames on screen. Press I to see them again.</string>
+    <string name="diagnostics_send_desc">Opens the report in your email app or on GitHub, or shows a QR code for your phone.</string>
     <string name="diagnostics_instructions">Open the report on GitHub to describe what happened and submit it (you need a GitHub account), or scan the QR code with your phone. The text below is everything that gets sent.</string>
-    <string name="diagnostics_instructions_email">Open the report in your email app, or scan the QR code with your phone: it\'s an email to %1$s that\'s already written. Describe what happened and send it. The text below is everything that gets sent.</string>
+    <string name="diagnostics_instructions_email">Open the report in your email app, or scan the QR code with your phone: it\'s a ready-made email to %1$s. Describe what happened and send it. The text below is everything that gets sent.</string>
     <string name="diagnostics_open_email">Open in email</string>
     <string name="diagnostics_open_github">Open on GitHub</string>
     <string name="diagnostics_copy">Copy text</string>
@@ -31,5 +31,6 @@
     <string name="muted">Muted</string>
     <string name="mpv_missing">The video player (libmpv-2.dll) is missing next to Offside.exe. Download the full zip again from the Releases page.</string>
     <string name="gpu_line">Graphics card: %1$s</string>
-    <string name="video_fit_desc">How movies and series fill the screen. You can also change it in the player</string>
+    <string name="video_fit_desc">How movies and series fill the screen. You can also change it in the player.</string>
+    <string name="account_actions">Click to use, edit or remove</string>
 </resources>
