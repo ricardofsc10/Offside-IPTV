@@ -4,7 +4,6 @@ import io.github.ricardofsc10.offsideplayer.ui.theme.BarShape
 import io.github.ricardofsc10.offsideplayer.ui.theme.Pal
 import androidx.compose.foundation.background
 import android.view.ViewTreeObserver
-import android.view.WindowInsets
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
@@ -38,6 +37,8 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalView
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
@@ -101,7 +102,7 @@ fun TvTextField(
     DisposableEffect(editing, view) {
         var keyboardSeen = false
         val listener = ViewTreeObserver.OnGlobalLayoutListener {
-            val visible = view.rootWindowInsets?.isVisible(WindowInsets.Type.ime()) == true
+            val visible = ViewCompat.getRootWindowInsets(view)?.isVisible(WindowInsetsCompat.Type.ime()) == true
             if (visible) keyboardSeen = true else if (keyboardSeen && editing) finishEditing()
         }
         if (editing) view.viewTreeObserver.addOnGlobalLayoutListener(listener)
