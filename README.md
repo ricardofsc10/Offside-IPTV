@@ -60,9 +60,10 @@ let you trade delay for stability on weaker connections.
 
 ### Android TV and Fire TV
 
-Requires Android 11 or later, for example an Nvidia Shield or a Chromecast with Google TV. Fire TV
-devices on Fire OS 8 are supported: the app needs no Google services. It has been tested on
-Android TV 11, which Fire OS 8 is based on, but not yet on a Fire TV device, so reports are welcome.
+Requires Android 9 or later, for example an Nvidia Shield, a Chromecast with Google TV or a Xiaomi
+Mi TV Stick. Fire TV devices on Fire OS 7 and 8 are supported: the app needs no Google services. It
+has been tested on Android TV 11, which Fire OS 8 is based on, but not yet on a Fire TV device, so
+reports are welcome.
 
 1. Install **Downloader** from your TV's app store.
 2. Open it and enter the code **`9183430`**, or **`is.gd/offsideiptv`**. Both download the latest
