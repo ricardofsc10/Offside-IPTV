@@ -10,6 +10,7 @@ import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
 import androidx.room.Query
+import androidx.room.Transaction
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.Upsert
@@ -93,15 +94,24 @@ data class CategorySummary(
 interface LibraryDao {
     // Não toca em `hidden`, para a escolha do utilizador sobreviver às sincronizações. Uma
     // categoria nova entra com [hidden], que a conta pode pôr a verdadeiro.
+    // Insere e atualiza em dois passos porque o ON CONFLICT DO UPDATE precisa do SQLite 3.24, e o
+    // Android 9 traz o 3.22.
+    @Transaction
+    suspend fun upsertCategory(id: String, name: String, position: Int, syncStamp: Long, hidden: Boolean) {
+        insertCategoryIfNew(id, name, position, syncStamp, hidden)
+        updateCategory(id, name, position, syncStamp)
+    }
+
     @Query(
         """
-        INSERT INTO categories (id, name, position, hidden, syncStamp)
+        INSERT OR IGNORE INTO categories (id, name, position, hidden, syncStamp)
         VALUES (:id, :name, :position, :hidden, :syncStamp)
-        ON CONFLICT(id) DO UPDATE SET
-            name = excluded.name, position = excluded.position, syncStamp = excluded.syncStamp
         """,
     )
-    suspend fun upsertCategory(id: String, name: String, position: Int, syncStamp: Long, hidden: Boolean)
+    suspend fun insertCategoryIfNew(id: String, name: String, position: Int, syncStamp: Long, hidden: Boolean)
+
+    @Query("UPDATE categories SET name = :name, position = :position, syncStamp = :syncStamp WHERE id = :id")
+    suspend fun updateCategory(id: String, name: String, position: Int, syncStamp: Long)
 
     @Upsert
     suspend fun upsertChannels(channels: List<ChannelEntity>)
