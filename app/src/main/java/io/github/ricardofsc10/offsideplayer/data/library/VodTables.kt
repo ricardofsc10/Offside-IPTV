@@ -7,6 +7,7 @@ import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
 import androidx.room.Query
+import androidx.room.Transaction
 import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
 
@@ -185,16 +186,27 @@ data class EpisodeRow(
 
 @Dao
 interface VodDao {
-    // Como nos canais: não toca em `hidden` de uma categoria que já existe.
+    // Como nos canais: não toca em `hidden` de uma categoria que já existe, e insere e atualiza em
+    // dois passos para correr no SQLite 3.22 do Android 9.
+    @Transaction
+    suspend fun upsertCategory(kind: VodKind, id: String, name: String, position: Int, syncStamp: Long, hidden: Boolean) {
+        insertCategoryIfNew(kind, id, name, position, syncStamp, hidden)
+        updateCategory(kind, id, name, position, syncStamp)
+    }
+
     @Query(
         """
-        INSERT INTO vod_categories (kind, id, name, position, hidden, syncStamp)
+        INSERT OR IGNORE INTO vod_categories (kind, id, name, position, hidden, syncStamp)
         VALUES (:kind, :id, :name, :position, :hidden, :syncStamp)
-        ON CONFLICT(kind, id) DO UPDATE SET
-            name = excluded.name, position = excluded.position, syncStamp = excluded.syncStamp
         """,
     )
-    suspend fun upsertCategory(kind: VodKind, id: String, name: String, position: Int, syncStamp: Long, hidden: Boolean)
+    suspend fun insertCategoryIfNew(kind: VodKind, id: String, name: String, position: Int, syncStamp: Long, hidden: Boolean)
+
+    @Query(
+        "UPDATE vod_categories SET name = :name, position = :position, syncStamp = :syncStamp " +
+            "WHERE kind = :kind AND id = :id",
+    )
+    suspend fun updateCategory(kind: VodKind, id: String, name: String, position: Int, syncStamp: Long)
 
     @Upsert
     suspend fun upsertMovies(movies: List<MovieEntity>)
