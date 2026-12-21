@@ -39,6 +39,27 @@
                 </Trigger>
             </ControlTemplate.Triggers>
         </ControlTemplate>
+
+        <!-- Um quadrado do início vazio: o nome da secção e o que tem. Com foco ou o rato por cima, fica verde. -->
+        <ControlTemplate x:Key="TileTemplate" TargetType="Button">
+            <Border x:Name="Frame" Height="190" Background="{StaticResource Bar2}" BorderBrush="Transparent"
+                    BorderThickness="3" CornerRadius="2" Padding="22,18" Cursor="Hand">
+                <StackPanel VerticalAlignment="Bottom">
+                    <TextBlock x:Name="TileTitle" Text="{Binding Title}" Style="{StaticResource Display}" />
+                    <TextBlock Text="{Binding Description}" Style="{StaticResource BodyMuted}" Margin="0,6,0,0" />
+                </StackPanel>
+            </Border>
+            <ControlTemplate.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter TargetName="Frame" Property="BorderBrush" Value="{StaticResource Green}" />
+                    <Setter TargetName="TileTitle" Property="Foreground" Value="{StaticResource Green}" />
+                </Trigger>
+                <Trigger Property="IsKeyboardFocused" Value="True">
+                    <Setter TargetName="Frame" Property="BorderBrush" Value="{StaticResource Green}" />
+                    <Setter TargetName="TileTitle" Property="Foreground" Value="{StaticResource Green}" />
+                </Trigger>
+            </ControlTemplate.Triggers>
+        </ControlTemplate>
     </UserControl.Resources>
 
     <!-- O cabeçalho fica fixo e só a página desliza, para o relógio nunca sair do ecrã. -->
@@ -78,6 +99,24 @@
                 <StackPanel Visibility="{Binding ShowGuideHint, Converter={StaticResource VisibleIf}}">
                     <TextBlock Text="{ui:Tr live_now, Upper=True}" Style="{StaticResource SectionLabel}" />
                     <TextBlock Text="{ui:Tr live_needs_guide}" Style="{StaticResource BodyMuted}" />
+                </StackPanel>
+
+                <!-- Sem nada para mostrar: as secções em quadrados grandes, em vez de uma página em branco. -->
+                <StackPanel Visibility="{Binding IsEmpty, Converter={StaticResource VisibleIf}}">
+                    <TextBlock Text="{ui:Tr start_choose, Upper=True}" Style="{StaticResource SectionLabel}" />
+                    <ItemsControl ItemsSource="{Binding Tiles}" Focusable="False">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Rows="1" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type start:StartTile}">
+                                <Button Template="{StaticResource TileTemplate}" Margin="0,0,12,0" Click="OnTileClick" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Text="{ui:Tr start_empty}" Style="{StaticResource BodyMuted}" Margin="0,16,0,0" />
                 </StackPanel>
 
                 <StackPanel Visibility="{Binding Favorites, Converter={StaticResource VisibleIf}}">

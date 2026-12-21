@@ -33,4 +33,10 @@
     <string name="gpu_line">Graphics card: %1$s</string>
     <string name="video_fit_desc">How movies and series fill the screen. You can also change it in the player.</string>
     <string name="account_actions">Click to use, edit or remove</string>
+    <string name="start_choose">Where do you want to go?</string>
+    <string name="start_channels_desc">Every category, your favorites and search</string>
+    <string name="start_movies_desc">Movies by category</string>
+    <string name="start_series_desc">Series and episodes</string>
+    <string name="start_settings_desc">Accounts, guide and playback</string>
+    <string name="start_empty">Live matches, favorite channels and anything you leave halfway through show up here.</string>
 </resources>

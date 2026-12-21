@@ -32,4 +32,10 @@
     <string name="gpu_line">بطاقة الرسومات: %1$s</string>
     <string name="video_fit_desc">كيف تملأ الأفلام والمسلسلات الشاشة. يمكنك تغييره أيضًا في المشغّل</string>
     <string name="account_actions">انقر للاستخدام أو التعديل أو الإزالة</string>
+    <string name="start_choose">إلى أين تريد الذهاب؟</string>
+    <string name="start_channels_desc">كل الفئات والمفضلة والبحث</string>
+    <string name="start_movies_desc">الأفلام حسب الفئة</string>
+    <string name="start_series_desc">المسلسلات والحلقات</string>
+    <string name="start_settings_desc">الحسابات والدليل والتشغيل</string>
+    <string name="start_empty">تظهر هنا المباريات المباشرة والقنوات المفضلة وما تتركه دون إكمال.</string>
 </resources>

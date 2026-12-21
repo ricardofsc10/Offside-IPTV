@@ -59,6 +59,7 @@ public partial class StartView : UserControl
             case nameof(StartScreen.Favorites):
             case nameof(StartScreen.Continue):
             case nameof(StartScreen.ShowGuideHint):
+            case nameof(StartScreen.IsEmpty):
                 Refocus();
                 break;
             case nameof(StartScreen.FocusChannel):
@@ -148,6 +149,11 @@ public partial class StartView : UserControl
     private void OnFavoriteClick(object sender, RoutedEventArgs e)
     {
         if ((sender as FrameworkElement)?.DataContext is ChannelItem item) _screen?.WatchFavorite(item);
+    }
+
+    private void OnTileClick(object sender, RoutedEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.DataContext is StartTile tile) _screen?.OpenTile(tile);
     }
 
     private void OnContinueClick(object sender, RoutedEventArgs e)
