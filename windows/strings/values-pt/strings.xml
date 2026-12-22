@@ -31,4 +31,10 @@
     <string name="gpu_line">Placa gráfica: %1$s</string>
     <string name="video_fit_desc">Como os filmes e as séries ocupam o ecrã. Também podes mudar isto no leitor.</string>
     <string name="account_actions">Clica para usar, editar ou remover</string>
+    <string name="start_choose">Para onde queres ir?</string>
+    <string name="start_channels_desc">Todas as categorias, os favoritos e a pesquisa</string>
+    <string name="start_movies_desc">Filmes por categoria</string>
+    <string name="start_series_desc">Séries e episódios</string>
+    <string name="start_settings_desc">Contas, guia e reprodução</string>
+    <string name="start_empty">Os jogos em direto, os canais favoritos e o que deixares a meio aparecem aqui.</string>
 </resources>

@@ -7,6 +7,7 @@ using Offside.App.Services;
 using Offside.App.Ui;
 using Offside.Core.Epg;
 using Offside.Core.Library;
+using Offside.Core.Text;
 
 namespace Offside.App.Screens.Start;
 
@@ -22,6 +23,15 @@ public sealed class ContinueCard(VodItem item) : IKeyed
     public bool HasProgress => Item.Progress != null;
 }
 
+/// <summary>Um quadrado do início vazio, para escolher a secção.</summary>
+public sealed class StartTile(Section section, string label, string description) : IKeyed
+{
+    public Section Section { get; } = section;
+    public string Key { get; } = StartScreen.TilePrefix + section;
+    public string Title { get; } = Strings.Get(label).ToUpper(Strings.Culture);
+    public string Description { get; } = Strings.Get(description);
+}
+
 /// <summary>
 /// O ecrã de arranque. Nada começa a tocar sozinho, mas o jogo que está a dar fica a um clique.
 /// Por ordem: os jogos em direto, os canais favoritos e os filmes e séries a meio. As secções
@@ -30,6 +40,7 @@ public sealed class ContinueCard(VodItem item) : IKeyed
 public sealed class StartScreen : Screen, IChannelFocus
 {
     public const string SectionKey = "section";
+    public const string TilePrefix = "tile-";
     private const string LivePrefix = "live-";
     private const string FavoritePrefix = "favorite-";
     private const string ContinuePrefix = "continue-";
@@ -104,6 +115,7 @@ public sealed class StartScreen : Screen, IChannelFocus
             Raise(nameof(HasLive));
             Raise(nameof(ShowGuideHint));
             Raise(nameof(IsReady));
+            Raise(nameof(IsEmpty));
         }
     }
 
@@ -119,6 +131,7 @@ public sealed class StartScreen : Screen, IChannelFocus
         {
             if (!Set(ref _favorites, value)) return;
             Raise(nameof(IsReady));
+            Raise(nameof(IsEmpty));
         }
     }
 
@@ -129,6 +142,7 @@ public sealed class StartScreen : Screen, IChannelFocus
         {
             if (!Set(ref _continue, value)) return;
             Raise(nameof(IsReady));
+            Raise(nameof(IsEmpty));
         }
     }
 
@@ -141,6 +155,17 @@ public sealed class StartScreen : Screen, IChannelFocus
 
     /// <summary>O foco só se põe com as três listas carregadas, para não ir para um sítio e saltar logo a seguir.</summary>
     public bool IsReady => _live != null && _favorites != null && _continue != null;
+
+    /// <summary>Sem jogos, favoritos nem nada a meio: em vez de uma página em branco, os quadrados das secções.</summary>
+    public bool IsEmpty => IsReady && _live!.Count == 0 && _favorites!.Count == 0 && _continue!.Count == 0;
+
+    public IReadOnlyList<StartTile> Tiles { get; } =
+    [
+        new(Section.Channels, "tab_channels", "start_channels_desc"),
+        new(Section.Movies, "tab_movies", "start_movies_desc"),
+        new(Section.Series, "tab_series", "start_series_desc"),
+        new(Section.Settings, "tab_settings", "start_settings_desc"),
+    ];
 
     /// <summary>O canal que o player estava a ver ao sair. Depois do zapping nos favoritos, o foco vai para ele.</summary>
     public ChannelRow? FocusChannel
@@ -194,6 +219,11 @@ public sealed class StartScreen : Screen, IChannelFocus
         var key = preferred ?? FocusKey;
         if (key == SectionKey) return SectionKey;
         if (key != null && AllKeys().Contains(key)) return key;
+        if (key?.StartsWith(TilePrefix, StringComparison.Ordinal) == true)
+        {
+            // Os quadrados saíram porque chegou um jogo, um favorito ou algo a meio: o foco vai para o primeiro.
+            return AllKeys().FirstOrDefault() ?? SectionKey;
+        }
         if (key == null || key.StartsWith(LivePrefix, StringComparison.Ordinal))
         {
             if (_live is { Count: > 0 } live) return live[0].First.Key;
@@ -206,7 +236,7 @@ public sealed class StartScreen : Screen, IChannelFocus
         {
             if (_favorites is { Count: > 0 } favorites) return favorites[0].Key;
         }
-        return SectionKey;
+        return IsEmpty ? Tiles[0].Key : SectionKey;
     }
 
     private IEnumerable<string> AllKeys()
@@ -217,6 +247,10 @@ public sealed class StartScreen : Screen, IChannelFocus
         }
         foreach (var item in _favorites ?? []) yield return item.Key;
         foreach (var card in _continue ?? []) yield return card.Key;
+        if (IsEmpty)
+        {
+            foreach (var tile in Tiles) yield return tile.Key;
+        }
     }
 
     // ---- Abrir ----
@@ -242,6 +276,14 @@ public sealed class StartScreen : Screen, IChannelFocus
         if (!_guard.TryOpen()) return;
         FocusKey = card.Key;
         _app.Resume(card.Item);
+    }
+
+    /// <summary>Ao voltar, o foco fica no quadrado que abriu a secção.</summary>
+    public void OpenTile(StartTile tile)
+    {
+        if (!_guard.TryOpen()) return;
+        _app.OpenSection(tile.Section);
+        FocusKey = tile.Key;
     }
 
     public void ToggleFavorite(ContinueCard card) => _session?.SetVodFavorite(card.Item, !card.Item.Favorite);
