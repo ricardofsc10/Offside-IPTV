@@ -33,6 +33,8 @@ to `windows/src/Offside.Core/Offside.Core.csproj`, next to the ones for `pt` and
 one points to `windows/strings/values-xx/strings.xml`, a copy of `windows/strings/values/strings.xml`
 translated the same way: it only has the texts that change on a PC, like the keys.
 
+The Samsung TV version (`tizen/`) has its own short list of texts, in `tizen/src/strings.js`.
+
 Open a pull request with the new file. If you don't use Git, email the translated file to
 [offsideiptv@gmail.com](mailto:offsideiptv@gmail.com).
 

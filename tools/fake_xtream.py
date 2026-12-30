@@ -17,10 +17,12 @@ as falhas de entrega no arranque.
 --showcase dá nomes inventados com ar de real a canais, categorias, filmes e séries, liga os canais
 a um guia e serve esse guia em /epg.xml, com programas à volta da hora atual. Serve para ver o
 design com conteúdo parecido com o real. Nenhum nome é de um canal, clube ou filme real.
+O mesmo guia responde a get_short_epg, com os textos em base64 como nos servidores reais.
 --movie-file e --episode-file servem esses ficheiros para todos os filmes e episódios, com
 suporte de Range para o player poder saltar. Sem eles, filmes e episódios respondem 404.
 """
 import argparse
+import base64
 import json
 import os
 import struct
@@ -125,51 +127,77 @@ def xmltv_time(seconds):
     return time.strftime("%Y%m%d%H%M%S +0000", time.gmtime(seconds))
 
 
-def epg_xml(count):
-    """Guia de 2 horas antes a 12 horas depois da hora atual. Alguns canais ficam de fora.
+def programmes(i, now):
+    """Os programas do canal i, como (início, fim, título, descrição, género).
 
-    Começa 2 horas antes para que, a qualquer hora, os canais de desporto estejam a meio de um jogo:
+    Começam 2 horas antes para que, a qualquer hora, os canais de desporto estejam a meio de um jogo:
     as capturas de ecrã mostram sempre a fila "Em direto" cheia.
     """
+    category = show_category(i)
+    start = now - 2 * 3600 - (i % 4) * 900
+    k = 0
+    while start < now + 12 * 3600:
+        seed = i * 31 + k * 7
+        if category in SPORT_CATEGORIES:
+            home = CLUBS[seed % len(CLUBS)]
+            away = CLUBS[(seed * 5 + 3) % len(CLUBS)]
+            if home == away:
+                away = CLUBS[(seed + 1) % len(CLUBS)]
+            if k % 3 == 2:
+                title, desc, length = "Resumo da Jornada", "Os golos e os casos da jornada.", 3600
+            else:
+                competition = COMPETITIONS[seed % len(COMPETITIONS)]
+                title = f"{competition}: {home} - {away}"
+                desc = f"Em direto, {home} recebe o {away} num jogo da {competition}. Antevisão, jogo e análise."
+                length = 6300
+            kind = "Desporto"
+        else:
+            titles = SHOWS.get(category, SHOWS[1])
+            title = titles[seed % len(titles)]
+            desc = f"{title}. Episódio {seed % 40 + 1}."
+            length = [1800, 2700, 3600, 5400][seed % 4]
+            kind = GENRES.get(category, "Generalista")
+        yield start, start + length, title, desc, kind
+        start += length
+        k += 1
+
+
+def epg_xml(count):
+    """Guia de 2 horas antes a 12 horas depois da hora atual. Alguns canais ficam de fora."""
     now = int(time.time()) // 1800 * 1800
     parts = ['<?xml version="1.0" encoding="UTF-8"?>', "<tv>"]
     listed = [i for i in range(1, count + 1) if i % 7]
     for i in listed:
         parts.append(f'<channel id="show{i}.pt"><display-name>{xml_escape(show_channel_name(i))}</display-name></channel>')
     for i in listed:
-        category = show_category(i)
-        start = now - 2 * 3600 - (i % 4) * 900
-        k = 0
-        while start < now + 12 * 3600:
-            seed = i * 31 + k * 7
-            if category in SPORT_CATEGORIES:
-                home = CLUBS[seed % len(CLUBS)]
-                away = CLUBS[(seed * 5 + 3) % len(CLUBS)]
-                if home == away:
-                    away = CLUBS[(seed + 1) % len(CLUBS)]
-                if k % 3 == 2:
-                    title, desc, length = "Resumo da Jornada", "Os golos e os casos da jornada.", 3600
-                else:
-                    competition = COMPETITIONS[seed % len(COMPETITIONS)]
-                    title = f"{competition}: {home} - {away}"
-                    desc = f"Em direto, {home} recebe o {away} num jogo da {competition}. Antevisão, jogo e análise."
-                    length = 6300
-                kind = "Desporto"
-            else:
-                titles = SHOWS.get(category, SHOWS[1])
-                title = titles[seed % len(titles)]
-                desc = f"{title}. Episódio {seed % 40 + 1}."
-                length = [1800, 2700, 3600, 5400][seed % 4]
-                kind = GENRES.get(category, "Generalista")
+        for start, stop, title, desc, kind in programmes(i, now):
             parts.append(
-                f'<programme start="{xmltv_time(start)}" stop="{xmltv_time(start + length)}" channel="show{i}.pt">'
+                f'<programme start="{xmltv_time(start)}" stop="{xmltv_time(stop)}" channel="show{i}.pt">'
                 f'<title lang="pt">{xml_escape(title)}</title><desc lang="pt">{xml_escape(desc)}</desc>'
                 f'<category lang="pt">{kind}</category></programme>'
             )
-            start += length
-            k += 1
     parts.append("</tv>")
     return "\n".join(parts).encode("utf-8")
+
+
+def short_epg(stream_id, limit):
+    """O programa de agora e os seguintes. Os múltiplos de 7 ficam sem guia, como em epg_xml."""
+    if not Handler.showcase or stream_id % 7 == 0:
+        return {"epg_listings": []}
+    now = int(time.time())
+    listed = [p for p in programmes(stream_id, now // 1800 * 1800) if p[1] > now][:limit]
+    return {
+        "epg_listings": [
+            {
+                "id": str(k),
+                "title": base64.b64encode(title.encode()).decode(),
+                "description": base64.b64encode(desc.encode()).decode(),
+                "start_timestamp": str(start),
+                "stop_timestamp": str(stop),
+            }
+            for k, (start, stop, title, desc, _kind) in enumerate(listed)
+        ]
+    }
 
 
 def categories():
@@ -464,6 +492,9 @@ class Handler(BaseHTTPRequestHandler):
         elif action == "get_series_info":
             series_id = int(query.get("series_id", ["0"])[0])
             self.wfile.write(json.dumps(series_info(series_id)).encode())
+        elif action == "get_short_epg":
+            limit = int(query.get("limit", ["4"])[0])
+            self.wfile.write(json.dumps(short_epg(int(query.get("stream_id", ["0"])[0]), limit)).encode())
         elif action == "get_vod_info":
             self.wfile.write(json.dumps(movie_info(query.get("vod_id", [None])[0])).encode())
         else:

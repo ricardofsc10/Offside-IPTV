@@ -42,3 +42,9 @@ windows/mpv/
 windows/artifacts/
 *.user
 .vs/
+
+# Versão Samsung (Tizen)
+tizen/node_modules/
+tizen/dist/
+*.wgt
+*.p12
