@@ -31,6 +31,9 @@ The app isn't signed, so SmartScreen may show a warning. Choose **More info**, t
 Updating means replacing the app's folder: your data stays where it is. To uninstall, delete the
 app's folder and these two.
 
+The Microsoft Store version keeps the same files in its own package folder, and Windows deletes
+them when you uninstall it.
+
 ## Keyboard and mouse
 
 | Action | Keys and mouse |
@@ -106,6 +109,17 @@ The solution has three projects:
 
 The texts come from the Android app's `strings.xml` files. `windows/strings` only has the texts
 that are different on a PC, such as the key names.
+
+### Microsoft Store package
+
+`windows/tools/make-msix.ps1` turns the published app into an unsigned MSIX package: the manifest
+and the logos are in `windows/package`, and the Store signs the package when it publishes it. The
+*Windows* workflow builds it on every run (artifact `offside-windows-store`), installs it in
+developer mode and checks that the app starts. The package identity (`STORE_IDENTITY_NAME`,
+`STORE_PUBLISHER` and `STORE_PUBLISHER_DISPLAY_NAME` in the workflow) is copied from Partner Center
+(the app > Product identity). The logos are drawn by
+`windows/tools/make-store-assets.py`, and the Store listing text is in
+[`docs/store/listing.md`](../docs/store/listing.md).
 
 `windows/tools/screenshots.ps1` takes the screenshots in this README with the synthetic data from
 `tools/fake_xtream.py`. The *Windows screenshots* workflow runs it on GitHub Actions.
