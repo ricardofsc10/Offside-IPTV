@@ -1,0 +1,175 @@
+/* As cores da app Android (ui/theme/Broadcast.kt). O alvo é o Chromium 63: sem gap no flex, sem inset. */
+@font-face { font-family: Barlow; font-weight: 500; src: url(fonts/barlow_semicondensed_medium.ttf); }
+@font-face { font-family: Barlow; font-weight: 600; src: url(fonts/barlow_semicondensed_semibold.ttf); }
+@font-face { font-family: Barlow; font-weight: 700; src: url(fonts/barlow_semicondensed_bold.ttf); }
+@font-face { font-family: Barlow; font-weight: 800; src: url(fonts/barlow_semicondensed_extrabold.ttf); }
+
+:root {
+    --ink: #0b1220; --bar: #121b2c; --bar2: #1c2638; --line: #26324a;
+    --text: #f5f7fa; --muted: #9aa6ba; --green: #19e08a; --red: #ff4d3d;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1920px; height: 1080px; overflow: hidden; }
+/* A app é só para o comando: um rato ligado à TV não aparece nem faz nada (regra da Samsung). */
+* { cursor: none; pointer-events: none; }
+body { background: var(--ink); color: var(--text); font: 500 30px/1.35 Barlow, sans-serif; }
+/* O vídeo do AVPlay fica por trás da página: a ver um canal, a página tem de ser transparente. */
+body.playing { background: transparent; }
+#avplayer { display: none; position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+body.playing #avplayer { display: block; }
+/* No teste de ligação o vídeo corre sem se ver: o leitor tem de estar na página, por trás dela. */
+body.probing #avplayer { display: block; width: 1px; height: 1px; }
+
+.screen { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; padding: 54px 96px; }
+.hidden { display: none !important; }
+.muted { color: var(--muted); }
+.ellipsis { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+.logo { background: var(--text); color: var(--ink); font-weight: 800; }
+.button {
+    display: inline-block; background: var(--bar2); color: var(--text); border-radius: 3px;
+    padding: 16px 32px; margin-right: 12px; font-weight: 700; font-size: 30px;
+}
+.button.selected { background: var(--text); color: var(--ink); }
+.button.focus { background: var(--green); color: var(--ink); }
+
+.topbar { display: flex; align-items: center; height: 72px; margin-bottom: 36px; }
+.topbar .logo { font-size: 40px; line-height: 72px; padding: 0 28px; margin-right: 12px; }
+.topbar .button { height: 72px; line-height: 40px; }
+.topbar .clock { margin-left: auto; background: var(--bar2); font-weight: 700; line-height: 72px; padding: 0 28px; }
+.title { font-weight: 800; font-size: 34px; color: var(--green); margin-bottom: 18px; height: 46px; }
+
+.list { position: relative; overflow: hidden; margin-right: -28px; }
+.scrollbar { position: absolute; right: 0; top: 0; width: 6px; height: 100%; background: var(--bar); }
+.thumb { position: absolute; left: 0; width: 6px; background: var(--muted); border-radius: 3px; }
+.row {
+    position: absolute; left: 0; width: 1728px; height: 82px; padding: 0 32px;
+    background: var(--bar); display: flex; align-items: center; font-weight: 600; font-size: 32px;
+}
+.row.focus { background: var(--green); color: var(--ink); }
+.row .number { width: 120px; flex: none; color: var(--muted); font-weight: 700; }
+.row.focus .number { color: var(--ink); }
+.row .name { flex: 1; min-width: 0; }
+.row .special { color: var(--green); }
+.row.focus .special { color: var(--ink); }
+.row .aside { flex: none; margin-left: 32px; color: var(--muted); font-size: 28px; }
+.row.focus .aside { color: var(--ink); }
+.row .star { flex: none; margin-left: 32px; color: var(--green); font-size: 26px; font-weight: 700; }
+.row.focus .star { color: var(--ink); }
+.row.focus.starring { background: var(--bar2); color: var(--text); }
+.row.focus.starring .number { color: var(--muted); }
+.row.focus .star.active { background: var(--green); padding: 10px 24px; border-radius: 3px; }
+
+/* A categoria que se está a mover. */
+.row.focus.moving { background: var(--text); }
+.row.off { color: var(--muted); }
+.row.focus.off { color: var(--ink); }
+.note { margin-bottom: 24px; }
+
+.heading { display: flex; align-items: baseline; }
+.heading .title { flex: 1; min-width: 0; }
+.heading .detail { flex: none; margin-left: 32px; }
+
+/* Antes das regras que mudam o número de linhas de cada um. */
+.about h1, .side h2, .card .caption, .poster span {
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; overflow-wrap: break-word;
+}
+.card { position: absolute; width: 234px; height: 410px; padding: 5px; }
+.card.focus { background: var(--green); color: var(--ink); }
+.poster {
+    position: relative; width: 224px; height: 336px; overflow: hidden; background: var(--bar2); color: var(--muted);
+    display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 700; font-size: 26px;
+}
+.poster span { margin: 12px; max-width: 200px; -webkit-line-clamp: 6; }
+.cover .poster span { max-width: 100%; }
+.poster img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
+.poster.loaded img { opacity: 1; }
+.card .caption {
+    max-height: 58px; margin: 4px 4px 0; -webkit-line-clamp: 2; font-weight: 600; font-size: 23px; line-height: 27px;
+}
+.progress { height: 6px; background: var(--line); }
+.progress .done { width: 0; height: 6px; background: var(--green); }
+.card .progress { position: absolute; left: 5px; top: 335px; width: 224px; }
+
+.detail-screen { display: flex; padding-top: 80px; }
+.cover .poster { width: 480px; height: 720px; font-size: 40px; }
+.about { margin-left: 72px; width: 1176px; }
+.about h1 { font-size: 60px; line-height: 1.15; font-weight: 800; margin-bottom: 16px; }
+.meta { color: var(--green); font-weight: 700; margin-bottom: 24px; }
+/* A altura é sempre de linhas inteiras. */
+.plot { position: relative; overflow: hidden; overflow-wrap: break-word; }
+.plot .text { padding-right: 28px; }
+.plot.focus { outline: 3px solid var(--green); outline-offset: 10px; }
+.about .plot { line-height: 40px; max-height: 360px; margin-bottom: 40px; }
+.side { width: 440px; margin-right: 64px; }
+.side .poster { width: 300px; height: 450px; margin-bottom: 20px; }
+.side h2 { font-size: 38px; line-height: 1.15; font-weight: 800; margin-bottom: 8px; }
+.side .meta { font-size: 26px; margin-bottom: 12px; }
+.side .plot { margin-top: 16px; font-size: 25px; color: var(--muted); line-height: 34px; max-height: 272px; }
+.episodes { width: 1224px; position: relative; }
+.episodes .row { width: 1224px; }
+
+.state { padding-top: 120px; text-align: center; }
+.state p { margin-bottom: 32px; font-size: 34px; }
+.detail { color: var(--muted); font-size: 26px; }
+.busy::before {
+    content: ''; display: inline-block; width: 30px; height: 30px; margin-right: 18px; vertical-align: -5px;
+    border: 5px solid var(--line); border-top-color: var(--green); border-radius: 50%; animation: turn 1s linear infinite;
+}
+@keyframes turn { to { transform: rotate(360deg); } }
+
+.login { display: flex; padding-top: 110px; }
+.login .intro { width: 760px; margin-right: 88px; }
+.login .logo { display: inline-block; font-size: 72px; line-height: 96px; padding: 0 32px; margin-bottom: 28px; }
+.login h1 { font-size: 40px; line-height: 1.2; font-weight: 700; margin-bottom: 28px; }
+.login .form { width: 880px; }
+.label { font-weight: 800; font-size: 24px; color: var(--muted); margin-bottom: 8px; }
+.field { border: 3px solid var(--line); background: var(--bar); border-radius: 3px; margin-bottom: 26px; }
+.field.focus { border-color: var(--green); }
+.field.editing { background: var(--bar2); }
+.field input {
+    display: block; width: 100%; height: 80px; padding: 0 28px; border: 0; outline: 0;
+    background: transparent; color: var(--text); font: 500 32px Barlow, sans-serif;
+}
+.message { min-height: 90px; margin-top: 24px; }
+.message.error { color: var(--red); font-weight: 600; }
+
+.player { padding: 0; }
+/* As legendas ficam por cima da barra e descem quando ela se esconde. */
+.overlay { position: absolute; left: 96px; right: 96px; bottom: 72px; }
+.subtitles { margin: 0 120px 28px; text-align: center; font-size: 50px; line-height: 1.3; font-weight: 600; white-space: pre-line; }
+.subtitles span { background: rgba(5, 9, 16, .72); padding: 4px 18px; -webkit-box-decoration-break: clone; }
+.banner {
+    background: rgba(11, 18, 32, .92);
+    border-left: 12px solid var(--green); padding: 28px 40px;
+}
+.banner.error { border-color: var(--red); }
+.banner .channel { font-size: 46px; line-height: 1.2; font-weight: 800; }
+.banner .status { color: var(--muted); font-size: 30px; }
+.banner.error .status { color: var(--text); }
+
+.banner .guide b { display: inline-block; width: 150px; color: var(--green); }
+.banner .progress { margin: 16px 0 8px; }
+.banner .times { font-weight: 700; }
+.banner .progress.focus { box-shadow: 0 0 0 5px var(--ink), 0 0 0 9px var(--green); }
+.controls { margin: 18px 0; }
+.controls .button { min-width: 170px; text-align: center; }
+.controls .disabled { opacity: .4; }
+
+.field.search { margin-bottom: 36px; }
+.columns { display: flex; }
+.columns .setting { width: 864px; }
+.setting { margin-bottom: 36px; }
+.report { background: var(--bar); padding: 24px 32px; margin-top: 8px; font-size: 28px; }
+.report div { display: flex; }
+.report .key { width: 340px; flex: none; color: var(--muted); }
+
+.shade { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; background: rgba(5, 9, 16, .8); }
+.dialog {
+    position: absolute; left: 560px; top: 370px; width: 800px; background: var(--bar);
+    border-top: 8px solid var(--green); padding: 48px;
+}
+.menu { left: 460px; top: 130px; width: 1000px; }
+.menu .row { width: calc(100% - 28px); background: var(--bar2); }
+.menu .row.focus { background: var(--green); }
+.dialog p { font-size: 36px; font-weight: 700; margin-bottom: 40px; }

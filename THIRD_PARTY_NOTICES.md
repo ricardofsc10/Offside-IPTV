@@ -31,3 +31,8 @@ The Windows version (`windows/`) includes these components as well:
 | Barlow Semi Condensed, the same font files as the Android app | SIL Open Font License 1.1 |
 
 Test-only dependencies (xUnit, Microsoft.NET.Test.Sdk) are not part of the app.
+
+## Samsung TV version
+
+The Samsung TV version (`tizen/`) includes only the Barlow Semi Condensed font listed above, with its
+licence. esbuild (MIT) is used to build it and is not part of the app.

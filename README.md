@@ -1,18 +1,20 @@
 # Offside IPTV
 
-An IPTV player for Android TV, Fire TV and Windows, made for watching live sport as close to real
+An IPTV player for Android TV, Fire TV, Samsung TVs and Windows, made for watching live sport as close to real
 time as the stream allows. It plays live channels, movies and series from your Xtream account or
 M3U link.
 
 Offside doesn't come with channels, playlists or accounts. You need a subscription from an IPTV
 provider, and you should only use it with content you have the right to watch.
 
-**Download:** [Android TV and Fire TV](#android-tv-and-fire-tv) · [Windows](#windows)
+**Download:** [Android TV and Fire TV](#android-tv-and-fire-tv) · [Windows](#windows) ·
+[Samsung TV](#samsung-tv)
 
-*Em português:* um leitor IPTV para Android TV, Fire TV e Windows, feito para ver desporto em
+*Em português:* um leitor IPTV para Android TV, Fire TV, TVs Samsung e Windows, feito para ver desporto em
 direto com o mínimo de atraso. Não traz canais nem listas: usa a conta Xtream ou o link M3U do teu
 fornecedor. Na TV, instala-se pelo Downloader com o código **9183430**. No Windows, descarrega o
-zip das [versões para Windows](../../releases?q=windows&expanded=true).
+zip das [versões para Windows](../../releases?q=windows&expanded=true). Nas TVs Samsung ainda só se
+instala em [modo de programador](tizen/README.md).
 
 ## Screenshots
 
@@ -95,12 +97,23 @@ The Windows version has the same features as the TV app, with keyboard and mouse
 video decoded and drawn on the graphics card through [mpv](https://mpv.io). See
 [windows/README.md](windows/README.md) for the controls and the differences from the TV app.
 
+### Samsung TV
+
+Requires a Samsung TV from 2019 or later (Tizen 5.0). It isn't in the Samsung store yet: for now you
+need a computer to install it in developer mode, as described in
+[tizen/README.md](tizen/README.md#install-on-a-tv-in-developer-mode).
+
+This is a lighter version: live channels with what's on now and next, movies, series, favorites,
+search, continue watching, audio and subtitle selection, and reordered and hidden categories, for one
+Xtream account, in English and Portuguese. It doesn't have the low-delay mode or the full guide.
+
 ## Privacy
 
 - Account details stay on the device, encrypted: with the Android Keystore on the TV and with your
-  Windows user account (DPAPI) on a PC.
+  Windows user account (DPAPI) on a PC. The Samsung TV version keeps them in its own storage on the
+  TV, not encrypted, and has [its own privacy policy](docs/privacy-samsung.md).
 - The app never logs server addresses or credentials.
-- Diagnostics are off by default. If you turn on *Keep diagnostics*, the app keeps playback
+- Diagnostics, on Android TV and Windows, are off by default. If you turn on *Keep diagnostics*, the app keeps playback
   sessions, a short event log and crash reports on the device, with addresses, IPs and account
   details removed. Turning diagnostics off deletes them.
 - Nothing is sent unless you choose to. *Send diagnostics* shows the exact text first, then opens
@@ -134,6 +147,10 @@ Git.
 
 See [windows/README.md](windows/README.md#building).
 
+### Samsung TV
+
+See [tizen/README.md](tizen/README.md#development).
+
 ### Commit hook
 
 The repository has a commit hook that blocks credentials and local files. Turn it on with:
@@ -151,6 +168,7 @@ your server or username. Git ignores that file.
 ./gradlew testDebugUnitTest            # parsing and rules, on the computer
 ./gradlew connectedDebugAndroidTest    # database and sync, on a device connected by ADB
 dotnet test windows/tests/Offside.Core.Tests
+cd tizen && npm test && npm run test:app # Samsung version, the second one in a browser
 ```
 
 [`tools/fake_xtream.py`](tools/fake_xtream.py) serves synthetic channels, movies, series and a

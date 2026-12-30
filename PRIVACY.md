@@ -3,6 +3,9 @@
 Offside IPTV is a video player. It does not include channels, movies or series, and it has no
 servers of its own: everything it plays comes from the IPTV provider you sign in to.
 
+This page is about the Android TV, Fire TV and Windows versions. The Samsung TV version has
+[its own](docs/privacy-samsung.md).
+
 ## What the app keeps, and where
 
 - **Your provider account** (server address, username, password and the optional guide address)

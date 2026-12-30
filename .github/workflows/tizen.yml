@@ -1,0 +1,148 @@
+name: Samsung TV
+
+# The Samsung TV version (tizen/). A tag tizen-v* publishes the packages in a GitHub release.
+on:
+  push:
+    branches: ["**"]
+    paths: ["tizen/**", "tools/fake_xtream.py", "app/src/main/res/font/**", ".github/workflows/tizen.yml"]
+    tags: ["tizen-v*"]
+  pull_request:
+    paths: ["tizen/**", "tools/fake_xtream.py", "app/src/main/res/font/**", ".github/workflows/tizen.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: tizen-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  # Chromium 63, the engine of the 2019 TVs (Tizen 5.0).
+  CHROMIUM_63: https://commondatastorage.googleapis.com/chromium-browser-snapshots/Linux_x64/508578/chrome-linux.zip
+  TIZEN_CLI: https://download.tizen.org/sdk/Installer/tizen-studio_6.1/web-cli_Tizen_Studio_6.1_ubuntu-64.bin
+  TIZEN_CLI_SHA256: 7f33fe09eda4eb5d50463cf997e8f676d455060720470070ae1932994413aaf4
+
+jobs:
+  build:
+    # 22.04 is the last Ubuntu with libgconf, which Chromium 63 needs.
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: tizen
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Check that the tag matches package.json
+        if: startsWith(github.ref, 'refs/tags/')
+        run: test "$GITHUB_REF_NAME" = "tizen-v$(node -p "require('./package.json').version")"
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - name: Whole app in current Chrome
+        run: node --test tests/*.e2e.mjs
+      - name: Whole app in Chromium 63
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq libgconf-2-4
+          curl -sSfL "$CHROMIUM_63" -o "$RUNNER_TEMP/chromium.zip"
+          unzip -q "$RUNNER_TEMP/chromium.zip" -d "$RUNNER_TEMP"
+          CHROME="$RUNNER_TEMP/chrome-linux/chrome" node --test tests/*.e2e.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: offside-tizen-dist
+          path: tizen/dist
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        with:
+          name: offside-tizen-unsigned
+          path: tizen/OffsideIPTV_unsigned.wgt
+          retention-days: 14
+
+  # Signs with the Samsung certificates, for the store. Without the secrets it is skipped, with a notice.
+  sign:
+    if: startsWith(github.ref, 'refs/tags/tizen-v') || github.event_name == 'workflow_dispatch'
+    needs: build
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    steps:
+      - name: Look for the certificates
+        id: secrets
+        env:
+          FOUND: ${{ secrets.TIZEN_AUTHOR_P12 != '' && secrets.TIZEN_DISTRIBUTOR_P12 != '' }}
+        run: |
+          if [ "$FOUND" = true ]; then echo "found=true" >> "$GITHUB_OUTPUT"
+          else echo "::notice::The TIZEN_* secrets aren't set: there is only an unsigned package. See tizen/README.md."; fi
+      - uses: actions/download-artifact@v4
+        if: steps.secrets.outputs.found
+        with:
+          name: offside-tizen-dist
+          path: dist
+      # Without the certificates in its environment: it is a program downloaded from outside.
+      - name: Install the Tizen CLI
+        if: steps.secrets.outputs.found
+        run: |
+          curl -sSfL "$TIZEN_CLI" -o "$RUNNER_TEMP/tizen-cli.bin"
+          echo "$TIZEN_CLI_SHA256  $RUNNER_TEMP/tizen-cli.bin" | sha256sum -c -
+          chmod +x "$RUNNER_TEMP/tizen-cli.bin"
+          "$RUNNER_TEMP/tizen-cli.bin" --accept-license "$HOME/tizen-studio" > /dev/null
+      - name: Sign
+        if: steps.secrets.outputs.found
+        env:
+          AUTHOR_P12: ${{ secrets.TIZEN_AUTHOR_P12 }}
+          AUTHOR_PASSWORD: ${{ secrets.TIZEN_AUTHOR_PASSWORD }}
+          DISTRIBUTOR_P12: ${{ secrets.TIZEN_DISTRIBUTOR_P12 }}
+          DISTRIBUTOR_PASSWORD: ${{ secrets.TIZEN_DISTRIBUTOR_PASSWORD }}
+        run: |
+          keys="$(mktemp -d)"
+          trap 'rm -rf "$keys"' EXIT
+          echo "$AUTHOR_P12" | base64 -d > "$keys/author.p12"
+          echo "$DISTRIBUTOR_P12" | base64 -d > "$keys/distributor.p12"
+          # `tizen security-profiles` saves the passwords in a desktop keyring, which runners don't have.
+          python3 - "$keys" <<'PY'
+          import os, sys
+          from xml.sax.saxutils import quoteattr
+          keys = sys.argv[1]
+          item = '<profileitem ca="" distributor="{}" key={} password={} rootca=""/>'
+          rows = [item.format(i, quoteattr(f"{keys}/{name}.p12"), quoteattr(os.environ[f"{name.upper()}_PASSWORD"]))
+                  for i, name in enumerate(["author", "distributor"])]
+          with open(f"{keys}/profiles.xml", "w", encoding="utf-8") as out:
+              out.write('<?xml version="1.0" encoding="UTF-8" standalone="no"?>\n<profiles active="offside" version="3.1">'
+                        '<profile name="offside">' + "".join(rows) + "</profile></profiles>\n")
+          PY
+          tizen="$HOME/tizen-studio/tools/ide/bin/tizen"
+          "$tizen" cli-config -g "profiles.path=$keys/profiles.xml"
+          "$tizen" package -t wgt -s offside -- "$PWD/dist"
+          mv "dist/Offside IPTV.wgt" OffsideIPTV_signed.wgt
+          unzip -l OffsideIPTV_signed.wgt | grep -q author-signature.xml
+      - uses: actions/upload-artifact@v4
+        if: steps.secrets.outputs.found
+        with:
+          name: offside-tizen-signed
+          path: OffsideIPTV_signed.wgt
+          # Anyone signed in to GitHub can download it while the repository is public.
+          retention-days: 1
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/tizen-v')
+    needs: [build, sign]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: docs/releases
+      - uses: actions/download-artifact@v4
+        with:
+          name: offside-tizen-unsigned
+      # --latest=false: releases/latest has to stay the Android APK, which the TV's Downloader code fetches.
+      - name: GitHub release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          notes="docs/releases/${GITHUB_REF_NAME}.md"
+          if [ -f "$notes" ]; then set -- --notes-file "$notes"; else set -- --notes "Unsigned package for Samsung TVs. See tizen/README.md."; fi
+          gh release create "$GITHUB_REF_NAME" --latest=false --repo "$GITHUB_REPOSITORY" --title "Samsung TV ${GITHUB_REF_NAME#tizen-v}" "$@" *.wgt
