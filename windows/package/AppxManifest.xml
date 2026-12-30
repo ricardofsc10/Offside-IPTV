@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  O manifesto do pacote MSIX para a Microsoft Store. windows/tools/make-msix.ps1 troca os $...$ pelos
+  valores do Partner Center (Product identity) e pela versão, e junta a app publicada, os logótipos
+  de windows/package/Assets e o resources.pri.
+-->
+<Package
+  xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+  IgnorableNamespaces="uap rescap">
+
+  <Identity
+    Name="$IdentityName$"
+    Publisher="$Publisher$"
+    Version="$Version$"
+    ProcessorArchitecture="x64" />
+
+  <Properties>
+    <DisplayName>Offside IPTV</DisplayName>
+    <PublisherDisplayName>$PublisherDisplayName$</PublisherDisplayName>
+    <Logo>Assets\StoreLogo.png</Logo>
+  </Properties>
+
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.17763.0" MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+
+  <!-- As línguas da app. A Store pede uma página da loja para cada uma. -->
+  <Resources>
+    <Resource Language="en-US" />
+    <Resource Language="pt-PT" />
+  </Resources>
+
+  <Applications>
+    <Application Id="Offside" Executable="Offside.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements
+        DisplayName="Offside IPTV"
+        Description="IPTV player for live sport"
+        BackgroundColor="transparent"
+        Square150x150Logo="Assets\Square150x150Logo.png"
+        Square44x44Logo="Assets\Square44x44Logo.png">
+        <uap:DefaultTile Wide310x150Logo="Assets\Wide310x150Logo.png" ShortName="Offside" />
+      </uap:VisualElements>
+    </Application>
+  </Applications>
+
+  <Capabilities>
+    <Capability Name="internetClient" />
+    <!-- Uma app de ambiente de trabalho (WPF), fora da sandbox das apps UWP. -->
+    <rescap:Capability Name="runFullTrust" />
+  </Capabilities>
+</Package>

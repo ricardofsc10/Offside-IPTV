@@ -1,6 +1,8 @@
 name: Windows
 
 # The Windows version (windows/). A tag windows-v* publishes the portable zip in a GitHub release.
+# Every build also makes the Microsoft Store package (artifact offside-windows-store), which is
+# uploaded to Partner Center by hand.
 on:
   push:
     branches: ["**"]
@@ -21,6 +23,12 @@ jobs:
   build:
     runs-on: windows-latest
     timeout-minutes: 25
+    env:
+      # The package identity from Partner Center (the app > Product identity). Not secret: every
+      # package from the Store carries it.
+      STORE_IDENTITY_NAME: RicardoCaador.OffsideIPTV
+      STORE_PUBLISHER: CN=CDFD734C-F191-42D1-ABDC-E6DFA11279C4
+      STORE_PUBLISHER_DISPLAY_NAME: Ricardo Caçador
     defaults:
       run:
         shell: pwsh
@@ -48,6 +56,32 @@ jobs:
           name: offside-windows
           path: windows/artifacts/*.zip
           retention-days: 14
+      # The Microsoft Store package. It is unsigned: the Store signs it when it publishes.
+      - name: Store package
+        run: |
+          $version = if ($env:GITHUB_REF_NAME -like 'windows-v*') { $env:GITHUB_REF_NAME.Substring(9) } else { "0.0.$env:GITHUB_RUN_NUMBER" }
+          ./windows/tools/make-msix.ps1 -App windows/artifacts/Offside -Version $version -Out windows/artifacts/store `
+            -IdentityName $env:STORE_IDENTITY_NAME -Publisher $env:STORE_PUBLISHER -PublisherDisplayName $env:STORE_PUBLISHER_DISPLAY_NAME
+      # Installs the package unsigned (developer mode), starts it as the Store would and checks that it stays up.
+      - name: Store package starts
+        run: |
+          New-Item -Force 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock' | Out-Null
+          Set-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock' AllowDevelopmentWithoutDevLicense 1 -Type DWord
+          Add-AppxPackage -Register windows/artifacts/store/layout/AppxManifest.xml
+          $pkg = Get-AppxPackage -Name $env:STORE_IDENTITY_NAME
+          if (-not $pkg) { throw 'package not registered' }
+          Start-Process "shell:AppsFolder\$($pkg.PackageFamilyName)!Offside"
+          Start-Sleep -Seconds 20
+          $proc = Get-Process Offside -ErrorAction SilentlyContinue
+          if (-not $proc) { throw 'Offside.exe is not running 20 s after start' }
+          Write-Host "running: pid $($proc.Id), $([math]::Round($proc.WorkingSet64 / 1MB)) MB"
+          $proc | Stop-Process -Force
+          Remove-AppxPackage $pkg.PackageFullName
+      - uses: actions/upload-artifact@v4
+        with:
+          name: offside-windows-store
+          path: windows/artifacts/store/*.msix
+          retention-days: 30
 
   release:
     if: startsWith(github.ref, 'refs/tags/windows-v')
